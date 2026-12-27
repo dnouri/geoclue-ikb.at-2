@@ -1,0 +1,26 @@
+record	time_cet	direction	type	payload_bytes	on_wire_bytes	visible_meaning
+1	19:03:44.977527	client-server	22	512	517	ClientHello 1, buffer truncated at 200 bytes
+2	19:03:45.058083-058476	server-client	22	88	93	HelloRetryRequest
+3	19:03:45.058977	client-server	22	512	517	ClientHello 2
+4	19:03:45.059211-059315	server-client	20	1	6	ChangeCipherSpec
+5	19:03:45.089670-090359	server-client	22	187	192	ServerHello, TLS 1.3, cipher 0x1302, group secp384r1
+6	19:03:45.091485	client-server	20	1	6	ChangeCipherSpec
+7	19:03:45.091882-091968	server-client	23	56	61	Encrypted handshake data
+8	19:03:45.092031-092075	server-client	23	3485	3490	Encrypted handshake data
+9	19:03:45.092150-092196	server-client	23	127	132	Encrypted handshake data
+10	19:03:45.097423-097514	server-client	23	69	74	Encrypted handshake data
+11	19:03:45.097656	client-server	23	69	74	Encrypted handshake data
+12	19:03:45.098494	client-server	23	41	46	Request-phase encrypted data
+13	19:03:45.098633	client-server	23	44	49	Request-phase encrypted data
+14	19:03:45.098727	client-server	23	30	35	Request-phase encrypted data
+15	19:03:45.098978	client-server	23	124	129	Request-phase encrypted data
+16	19:03:45.099060	client-server	23	11311	11316	Largest request-phase encrypted record
+17	19:03:45.121677-121887	server-client	23	298	303	Post-request encrypted data
+18	19:03:45.122027-122078	server-client	23	298	303	Post-request encrypted data
+19	19:03:45.122128-122173	server-client	23	66	71	Post-request encrypted data
+20	19:03:45.122278	client-server	23	26	31	Encrypted data after first server records
+21	19:03:45.122389-122432	server-client	23	30	35	Encrypted data
+22	19:03:45.162855-163121	server-client	23	369	374	Last main-exchange encrypted data
+23	19:04:00.165262-165459	server-client	23	34	39	Later encrypted data
+24	19:04:00.165654	client-server	23	34	39	Later encrypted data
+25	19:04:00.166031	client-server	23	19	24	Later encrypted data

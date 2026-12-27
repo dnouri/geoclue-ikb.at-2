@@ -1,0 +1,133 @@
+PASS LICENSE uses plain punctuation
+PASS LICENSE omits absolute home paths
+PASS LICENSE omits raw coordinate fields
+PASS LICENSE omits MAC-like identifiers
+PASS LICENSE omits private IPv4 addresses
+PASS README.md uses plain punctuation
+PASS README.md omits absolute home paths
+PASS README.md omits raw coordinate fields
+PASS README.md omits MAC-like identifiers
+PASS README.md omits private IPv4 addresses
+PASS docs/assets/geoclue-request.svg uses plain punctuation
+PASS docs/assets/geoclue-request.svg omits absolute home paths
+PASS docs/assets/geoclue-request.svg omits raw coordinate fields
+PASS docs/assets/geoclue-request.svg omits MAC-like identifiers
+PASS docs/assets/geoclue-request.svg omits private IPv4 addresses
+PASS docs/case-study.md uses plain punctuation
+PASS docs/case-study.md omits absolute home paths
+PASS docs/case-study.md omits raw coordinate fields
+PASS docs/case-study.md omits MAC-like identifiers
+PASS docs/case-study.md omits private IPv4 addresses
+PASS docs/evidence.md uses plain punctuation
+PASS docs/evidence.md omits absolute home paths
+PASS docs/evidence.md omits raw coordinate fields
+PASS docs/evidence.md omits MAC-like identifiers
+PASS docs/evidence.md omits private IPv4 addresses
+PASS docs/legal-and-disclosure.md uses plain punctuation
+PASS docs/legal-and-disclosure.md omits absolute home paths
+PASS docs/legal-and-disclosure.md omits raw coordinate fields
+PASS docs/legal-and-disclosure.md omits MAC-like identifiers
+PASS docs/legal-and-disclosure.md omits private IPv4 addresses
+PASS docs/protocol.md uses plain punctuation
+PASS docs/protocol.md omits absolute home paths
+PASS docs/protocol.md omits raw coordinate fields
+PASS docs/protocol.md omits MAC-like identifiers
+PASS docs/protocol.md omits private IPv4 addresses
+PASS evidence/README.md uses plain punctuation
+PASS evidence/README.md omits absolute home paths
+PASS evidence/README.md omits raw coordinate fields
+PASS evidence/README.md omits MAC-like identifiers
+PASS evidence/README.md omits private IPv4 addresses
+PASS evidence/manifest.tsv uses plain punctuation
+PASS evidence/manifest.tsv omits absolute home paths
+PASS evidence/manifest.tsv omits raw coordinate fields
+PASS evidence/manifest.tsv omits MAC-like identifiers
+PASS evidence/manifest.tsv omits private IPv4 addresses
+PASS evidence/observed-client.txt uses plain punctuation
+PASS evidence/observed-client.txt omits absolute home paths
+PASS evidence/observed-client.txt omits raw coordinate fields
+PASS evidence/observed-client.txt omits MAC-like identifiers
+PASS evidence/observed-client.txt omits private IPv4 addresses
+PASS evidence/observed-tls-records.tsv uses plain punctuation
+PASS evidence/observed-tls-records.tsv omits absolute home paths
+PASS evidence/observed-tls-records.tsv omits raw coordinate fields
+PASS evidence/observed-tls-records.tsv omits MAC-like identifiers
+PASS evidence/observed-tls-records.tsv omits private IPv4 addresses
+PASS scripts/check-geoclue.sh uses plain punctuation
+PASS scripts/check-geoclue.sh omits absolute home paths
+PASS scripts/check-geoclue.sh omits raw coordinate fields
+PASS scripts/check-geoclue.sh omits MAC-like identifiers
+PASS scripts/check-geoclue.sh omits private IPv4 addresses
+PASS scripts/collect-geoclue-evidence.sh uses plain punctuation
+PASS scripts/collect-geoclue-evidence.sh omits absolute home paths
+PASS scripts/collect-geoclue-evidence.sh omits raw coordinate fields
+PASS scripts/collect-geoclue-evidence.sh omits MAC-like identifiers
+PASS scripts/collect-geoclue-evidence.sh omits private IPv4 addresses
+PASS tests/README.md uses plain punctuation
+PASS tests/README.md omits absolute home paths
+PASS tests/README.md omits raw coordinate fields
+PASS tests/README.md omits MAC-like identifiers
+PASS tests/README.md omits private IPv4 addresses
+PASS tests/live-check.txt uses plain punctuation
+PASS tests/live-check.txt omits absolute home paths
+PASS tests/live-check.txt omits raw coordinate fields
+PASS tests/live-check.txt omits MAC-like identifiers
+PASS tests/live-check.txt omits private IPv4 addresses
+PASS tests/results.txt uses plain punctuation
+PASS tests/results.txt omits absolute home paths
+PASS tests/results.txt omits raw coordinate fields
+PASS tests/results.txt omits MAC-like identifiers
+PASS tests/results.txt omits private IPv4 addresses
+PASS tests/run-tests.sh uses plain punctuation
+PASS tests/run-tests.sh omits absolute home paths
+PASS tests/run-tests.sh omits raw coordinate fields
+PASS tests/verify-repository.py uses plain punctuation
+PASS tests/verify-repository.py omits absolute home paths
+PASS tests/verify-repository.py omits raw coordinate fields
+PASS tests/verify-repository.py omits MAC-like identifiers
+PASS tests/verify-repository.py omits private IPv4 addresses
+PASS README has one H1
+PASS README publishes the verified general contact
+PASS README publishes the data-protection contact
+PASS README labels the wireless-array inference
+PASS README limits the AFFECTED label
+PASS README.md resolves scripts/collect-geoclue-evidence.sh
+PASS README.md resolves docs/case-study.md
+PASS README.md resolves docs/evidence.md
+PASS README.md resolves docs/protocol.md
+PASS README.md resolves docs/legal-and-disclosure.md
+PASS README.md resolves scripts/check-geoclue.sh
+PASS README.md resolves scripts/collect-geoclue-evidence.sh
+PASS README.md resolves tests/run-tests.sh
+PASS README.md resolves tests/verify-repository.py
+PASS README.md resolves tests/repository-checks.txt
+PASS README.md resolves tests/README.md
+PASS README.md resolves tests/live-check.txt
+PASS README.md resolves docs/case-study.md
+PASS README.md resolves docs/protocol.md
+PASS README.md resolves docs/evidence.md
+PASS README.md resolves docs/legal-and-disclosure.md
+PASS README.md resolves scripts/check-geoclue.sh
+PASS README.md resolves scripts/collect-geoclue-evidence.sh
+PASS README.md resolves tests/run-tests.sh
+PASS README.md resolves docs/assets/geoclue-request.svg
+PASS docs/evidence.md resolves ../evidence/observed-client.txt
+PASS docs/evidence.md resolves ../evidence/observed-tls-records.tsv
+PASS docs/evidence.md resolves ../evidence/manifest.tsv
+PASS docs/evidence.md resolves ../evidence/README.md
+PASS diagram parses as SVG
+PASS diagram contains animation
+PASS diagram omits coordinate fields
+PASS TLS table has 25 records
+PASS TLS table client total is 12783 bytes
+PASS TLS table server total is 5173 bytes
+PASS TLS table largest record is 11316 bytes
+PASS private evidence manifest has 14 entries
+PASS manifest hashes are SHA-256
+PASS manifest byte counts are positive
+PASS collect-geoclue-evidence.sh sends no location request
+PASS collect-geoclue-evidence.sh invokes no web client
+PASS check-geoclue.sh sends no location request
+PASS check-geoclue.sh invokes no web client
+
+0 failed checks

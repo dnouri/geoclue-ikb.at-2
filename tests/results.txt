@@ -1,0 +1,142 @@
+PASS: affected check exits 0
+PASS: affected assessment is AFFECTED
+PASS: affected detects exact demo path
+PASS: affected ignores path prefix lookalike
+PASS: affected ignores interpreter argv0
+PASS: affected package reports dpkg installed
+PASS: affected system autostart present
+PASS: affected system autostart enabled
+PASS: affected systemd active unit
+PASS: affected config uses drop-in endpoint
+PASS: affected config redacts submission credentials
+PASS: affected config hides main secret
+PASS: affected config hides drop-in secret
+PASS: affected config hides submission secret
+PASS: affected config hides URL password
+PASS: affected check has no user name
+PASS: affected check has no host name
+PASS: affected check has no fixture home path
+PASS: affected check omitted logs by default
+PASS: affected fixture unchanged by check
+PASS: affected check did not invoke forbidden tools
+PASS: affected check did not call journalctl by default
+PASS: affected check --logs exits 0
+PASS: check --logs shows exact demo journal line
+PASS: check --logs redacts user
+PASS: check --logs redacts quoted SSID
+PASS: check --logs has no unrelated journal message
+PASS: check --logs leaks no user name
+PASS: check --logs leaks no host name
+PASS: check --logs leaks no MAC
+PASS: check --logs passed exact _EXE filter
+PASS: check --logs passed geoclue.service unit filter
+PASS: affected collector exits 0
+PASS: affected fixture unchanged by collector
+PASS: bundle contains README.txt
+PASS: bundle contains check.txt
+PASS: bundle contains package.txt
+PASS: bundle contains autostart.txt
+PASS: bundle contains processes.txt
+PASS: bundle contains systemd-user.txt
+PASS: bundle contains geoclue-config.txt
+PASS: bundle contains logs.txt
+PASS: bundle contains manifest.sha256
+PASS: bundle manifest verifies with sha256sum -c
+PASS: bundle records UTC timestamp, command, and exit status in every evidence file
+PASS: bundle has no fixture user name
+PASS: bundle has no fixture host name
+PASS: bundle has no fixture home path
+PASS: bundle has no /home-style path
+PASS: bundle has no MAC/BSSID-like token
+PASS: bundle has no config URL key secret
+PASS: bundle has no drop-in URL key secret
+PASS: bundle has no submission secret
+PASS: bundle has no URL password
+PASS: bundle has no unrelated log marker
+PASS: bundle has no quoted SSID
+PASS: bundle contains redacted log user marker
+PASS: bundle contains redacted log host marker
+PASS: bundle contains redacted MAC marker
+PASS: bundle masks URL query
+PASS: bundle check records AFFECTED assessment
+PASS: bundle autostart shows system Exec
+PASS: bundle autostart shows absent user entry
+PASS: bundle processes records exact match
+PASS: bundle processes omits lookalike
+PASS: bundle systemd records active unit
+PASS: bundle config masks both URLs
+PASS: bundle logs include matching demo entry
+PASS: bundle logs mask quoted SSID
+PASS: bundle logs include matching service entry
+PASS: bundle journal filters exact demo executable
+PASS: bundle journal filters geoclue.service
+PASS: bundle journal request limits priority
+PASS: affected collector did not invoke forbidden tools
+PASS: unaffected check exits 0
+PASS: unaffected assessment is UNAFFECTED
+PASS: unaffected reports dpkg not installed
+PASS: unaffected reports binary absent
+PASS: unaffected reports system autostart absent
+PASS: unaffected reports user autostart absent
+PASS: unaffected reports process not running
+PASS: unaffected reports config absent
+PASS: unaffected check has no user name
+PASS: unaffected check has no host name
+PASS: unaffected fixture unchanged
+PASS: unaffected check invoked no forbidden tools
+PASS: unaffected check did not call journalctl
+PASS: unaffected check with unreachable user systemd exits 0
+PASS: check handles unavailable user systemd
+PASS: unaffected collector exits 0
+PASS: unaffected fixture unchanged by collector
+PASS: unaffected bundle manifest verifies
+PASS: bundle records UTC timestamp, command, and exit status in every evidence file
+PASS: unaffected bundle check records UNAFFECTED
+PASS: unaffected bundle logs note omission
+PASS: unaffected bundle config notes absence
+PASS: unaffected collector did not call journalctl
+PASS: hidden override check exits 0
+PASS: hidden override assessment
+PASS: hidden override reports user Hidden=true
+PASS: hidden override disables effective autostart
+PASS: hidden override process not running
+PASS: hidden override is not labelled AFFECTED assessment
+PASS: hidden fixture unchanged by check
+PASS: hidden check invoked no forbidden tools
+PASS: hidden collector exits 0
+PASS: hidden fixture unchanged by collector
+PASS: hidden bundle manifest verifies
+PASS: bundle records UTC timestamp, command, and exit status in every evidence file
+PASS: bundle has no fixture user name
+PASS: bundle has no fixture host name
+PASS: bundle has no fixture home path
+PASS: bundle has no /home-style path
+PASS: bundle has no MAC/BSSID-like token
+PASS: bundle has no config URL key secret
+PASS: bundle has no drop-in URL key secret
+PASS: bundle has no submission secret
+PASS: bundle has no URL password
+PASS: bundle has no unrelated log marker
+PASS: bundle has no quoted SSID
+PASS: bundle contains redacted log user marker
+PASS: bundle contains redacted log host marker
+PASS: bundle contains redacted MAC marker
+PASS: bundle masks URL query
+PASS: hidden bundle check records HIDDEN OVERRIDE
+PASS: hidden bundle autostart records Hidden=true
+PASS: hidden bundle processes has no match
+PASS: running process beats hidden override
+PASS: Hidden=false user entry leaves system autostart active
+PASS: system Hidden=true is a hidden override
+PASS: check detects rpm package
+PASS: check reports dpkg absent alongside rpm
+PASS: rpm-fixture collector exits 0
+PASS: collector records rpm command
+PASS: collector captures rpm installed output
+PASS: rpm-fixture bundle manifest verifies
+PASS: check detects pacman package
+PASS: help exits cleanly
+PASS: unknown option exits 2
+PASS: unknown option explains error
+
+TESTS: 140 passed, 0 failed

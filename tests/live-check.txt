@@ -1,0 +1,26 @@
+GeoClue demo-agent check (read-only; no location request)
+Collected: 2026-12-27T12:18:50Z
+
+Package:
+  dpkg: geoclue-2.0 installed (2.7.2-2)
+Demo binary:
+  present (executable): /usr/libexec/geoclue-2.0/demos/agent
+Autostart:
+  system: present (/etc/xdg/autostart/geoclue-demo-agent.desktop; Exec=/usr/libexec/geoclue-2.0/demos/agent; Hidden=unset)
+  user: present (~/.config/autostart/geoclue-demo-agent.desktop; Exec=; Hidden=true)
+  effective: disabled (suppressed by Hidden=true user override)
+Process:
+  not running (exact argv0 /usr/libexec/geoclue-2.0/demos/agent)
+Systemd user units:
+  available
+  geoclue-demo-agent.service: inactive (not-found/dead)
+  app-geoclue\x2ddemo\x2dagent@autostart.service: inactive (not-found/dead)
+GeoClue config:
+  files: /etc/geoclue/geoclue.conf
+  wifi enable: true; network-nmea enable: true
+  wifi url: unset (compiled-in default not inspected)
+  submission url: unset (compiled-in default not inspected)
+  submit-data: false; demo agent whitelisted: yes
+Logs: omitted (pass --logs for bounded recent entries)
+
+Assessment: HIDDEN OVERRIDE: demo agent not running; suppressed by Hidden=true user override

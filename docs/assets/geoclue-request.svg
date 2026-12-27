@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc">
+  <title id="title">The observed GeoClue request, six seconds from Start to Stop</title>
+  <desc id="desc">An animated technical diagram. An investigation client calls Start. GeoClue asks wpa_supplicant for a passive wireless scan, resolves api.beacondb.net, opens TLS 1.3, sends encrypted records, and returns a coarse IP fallback result. The demo agent only authorizes applications.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#08111f"/>
+      <stop offset="1" stop-color="#101d31"/>
+    </linearGradient>
+    <linearGradient id="packet" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#62e6b7"/>
+      <stop offset="1" stop-color="#64b5ff"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#7ea1c4" stroke-opacity=".07"/>
+    </pattern>
+    <filter id="glow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <path id="route" d="M190 305H385M565 305H660"/>
+    <path id="tls-route" d="M565 260 C700 140 870 140 1010 260"/>
+    <style>
+      text { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .sans { font-family: system-ui, -apple-system, sans-serif; }
+      .node { fill: #12243a; stroke: #41607e; stroke-width: 1.5; }
+      .label { fill: #ecf5ff; font-size: 20px; font-weight: 650; }
+      .small { fill: #9bb3c9; font-size: 14px; }
+      .tiny { fill: #7691aa; font-size: 12px; }
+      .mint { fill: #62e6b7; }
+      .blue { fill: #64b5ff; }
+      .amber { fill: #ffcf70; }
+      .flow { stroke: #547493; stroke-width: 2; fill: none; }
+      .pulse { animation: pulse 2.4s ease-in-out 3; transform-origin: center; }
+      .delay1 { animation-delay: .5s; }
+      .delay2 { animation-delay: 1s; }
+      .delay3 { animation-delay: 1.5s; }
+      @keyframes pulse { 0%,100% { opacity: .2; } 50% { opacity: 1; } }
+      @media (prefers-reduced-motion: reduce) { .pulse { animation: none; opacity: .7; } .motion { display: none; } }
+    </style>
+  </defs>
+
+  <rect width="1200" height="675" rx="24" fill="url(#bg)"/>
+  <rect width="1200" height="675" rx="24" fill="url(#grid)"/>
+  <path d="M48 96H1152" stroke="#29425c"/>
+  <text x="48" y="52" class="sans" fill="#ecf5ff" font-size="28" font-weight="750">WHO ASKED WHERE?</text>
+  <text x="48" y="79" class="small">GeoClue 2.7.2-2 / Debian 13 / one observed request / 2026-12-26 CET</text>
+  <text x="1152" y="61" text-anchor="end" class="small mint">19:03:39.189 → 19:03:45.249</text>
+
+  <g>
+    <rect class="node" x="55" y="230" width="135" height="150" rx="14"/>
+    <circle cx="122" cy="267" r="17" fill="#64b5ff" fill-opacity=".16" stroke="#64b5ff"/>
+    <path d="M114 267h16m-8-8v16" stroke="#64b5ff" stroke-width="2"/>
+    <text x="122" y="312" text-anchor="middle" class="label">CLIENT</text>
+    <text x="122" y="338" text-anchor="middle" class="small">Start(6)</text>
+    <text x="122" y="359" text-anchor="middle" class="tiny">STREET</text>
+
+    <rect class="node" x="385" y="210" width="180" height="190" rx="14"/>
+    <circle cx="475" cy="251" r="20" fill="#62e6b7" fill-opacity=".12" stroke="#62e6b7"/>
+    <path d="M465 252l7 7 14-18" fill="none" stroke="#62e6b7" stroke-width="2.5"/>
+    <text x="475" y="312" text-anchor="middle" class="label">GEOCLUE</text>
+    <text x="475" y="338" text-anchor="middle" class="small">D-Bus service</text>
+    <text x="475" y="362" text-anchor="middle" class="tiny">cache miss</text>
+    <text x="475" y="381" text-anchor="middle" class="tiny">builds query</text>
+
+    <rect class="node" x="660" y="230" width="170" height="150" rx="14"/>
+    <circle cx="745" cy="267" r="7" fill="#ffcf70"/>
+    <circle cx="745" cy="267" r="16" fill="none" stroke="#ffcf70" class="pulse"/>
+    <circle cx="745" cy="267" r="27" fill="none" stroke="#ffcf70" class="pulse delay1"/>
+    <text x="745" y="321" text-anchor="middle" class="label">WPA</text>
+    <text x="745" y="346" text-anchor="middle" class="small">passive scan</text>
+    <text x="745" y="366" text-anchor="middle" class="tiny">4.127 seconds</text>
+
+    <rect class="node" x="1010" y="210" width="135" height="190" rx="14"/>
+    <path d="M1042 266h70M1042 279h70M1042 292h48" stroke="#b799ff" stroke-width="3"/>
+    <text x="1077" y="329" text-anchor="middle" class="label">BEACONDB</text>
+    <text x="1077" y="354" text-anchor="middle" class="small">TCP 443</text>
+    <text x="1077" y="376" text-anchor="middle" class="tiny">TLS 1.3</text>
+  </g>
+
+  <use href="#route" class="flow"/>
+  <use href="#tls-route" class="flow"/>
+  <g class="motion">
+    <path d="M190 305H385" fill="none" stroke="url(#packet)" stroke-width="3" stroke-dasharray="7 9">
+      <animate fill="freeze" attributeName="stroke-dashoffset" from="32" to="0" dur="1.1s" repeatCount="5"/>
+    </path>
+    <path d="M565 305H660" stroke="#ffcf70" stroke-width="3" stroke-dasharray="4 8" fill="none">
+      <animate fill="freeze" attributeName="stroke-dashoffset" from="24" to="0" dur=".8s" repeatCount="5"/>
+    </path>
+    <path d="M565 260 C700 140 870 140 1010 260" fill="none" stroke="url(#packet)" stroke-width="3" stroke-dasharray="7 9">
+      <animate fill="freeze" attributeName="stroke-dashoffset" from="32" to="0" dur="1.1s" repeatCount="5"/>
+    </path>
+
+    <g filter="url(#glow)">
+      <circle r="5" fill="#64b5ff">
+        <animateMotion fill="freeze" dur="3s" repeatCount="3" path="M190 305H385"/>
+      </circle>
+      <circle r="5" fill="#ffcf70">
+        <animateMotion fill="freeze" dur="3s" begin=".7s" repeatCount="3" path="M565 305H660"/>
+      </circle>
+      <circle r="6" fill="#62e6b7">
+        <animateMotion fill="freeze" dur="3s" begin="1.4s" repeatCount="3" path="M565 260 C700 140 870 140 1010 260"/>
+      </circle>
+    </g>
+  </g>
+
+  <text x="287" y="286" text-anchor="middle" class="tiny blue">Start()</text>
+  <text x="612" y="286" text-anchor="middle" class="tiny amber">Scan(Type=passive)</text>
+  <text x="790" y="160" text-anchor="middle" class="tiny mint">GeoClue to BeaconDB: 11,316-byte TLS record</text>
+
+  <g>
+    <rect x="55" y="445" width="1090" height="94" rx="12" fill="#0a1626" stroke="#2b4762"/>
+    <text x="78" y="475" class="small blue">RETURN</text>
+    <text x="78" y="508" class="label">LocationUpdated</text>
+    <text x="340" y="475" class="small">ACCURACY</text>
+    <text x="340" y="508" class="label">25,000 m</text>
+    <text x="570" y="475" class="small">DESCRIPTION</text>
+    <text x="570" y="508" class="label amber">ipf fallback (from WiFi data)</text>
+    <text x="1088" y="508" text-anchor="end" class="small mint">Stop OK</text>
+  </g>
+
+  <text x="55" y="585" class="sans" fill="#ecf5ff" font-size="19" font-weight="650">The demo agent authorizes. GeoClue locates. TLS hides the old JSON.</text>
+  <text x="55" y="615" class="small">Observed: timing, destination, record sizes. Source-defined: BSSID, SSID, signal, age. Unknown: exact plaintext.</text>
+  <text x="55" y="644" class="tiny">No coordinates. No wireless identifiers. No theatrical smoking gun ;-)</text>
+  <text x="1145" y="644" text-anchor="end" class="tiny">dnouri/geoclue-ikb.at-2</text>
+</svg>

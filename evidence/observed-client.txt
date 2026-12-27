@@ -1,0 +1,15 @@
+2026-12-26T19:03:39+0100 creating client
+2026-12-26T19:03:39+0100 client=/org/freedesktop/GeoClue2/Client/3
+2026-12-26T19:03:39+0100 set DesktopId=geoclue-demo-agent
+2026-12-26T19:03:39+0100 set RequestedAccuracyLevel=6
+2026-12-26T19:03:39+0100 set DistanceThreshold=0
+2026-12-26T19:03:39+0100 set TimeThreshold=0
+2026-12-26T19:03:39+0100 client props: {'Location': '/', 'DistanceThreshold': 0, 'TimeThreshold': 0, 'DesktopId': 'geoclue-demo-agent', 'RequestedAccuracyLevel': 6, 'Active': False}
+2026-12-26T19:03:39+0100 calling Start
+2026-12-26T19:03:39+0100 Start returned OK
+2026-12-26T19:03:45+0100 LocationUpdated old=/ new=/org/freedesktop/GeoClue2/Client/3/Location/0
+2026-12-26T19:03:45+0100 Location props: {'Latitude': <redacted>, 'Longitude': <redacted>, 'Accuracy': 25000.0, 'Altitude': <not meaningful>, 'Speed': <not meaningful>, 'Heading': <not meaningful>, 'Description': 'ipf fallback (from WiFi data)', 'Timestamp': (1798308225, 0)}
+2026-12-26T19:03:45+0100 final client props: {'Location': '/org/freedesktop/GeoClue2/Client/3/Location/0', 'DistanceThreshold': 0, 'TimeThreshold': 0, 'DesktopId': 'geoclue-demo-agent', 'RequestedAccuracyLevel': 6, 'Active': True}
+2026-12-26T19:03:45+0100 Stop OK
+2026-12-26T19:03:45+0100 DeleteClient OK
+2026-12-26T19:03:45+0100 done locations=1
