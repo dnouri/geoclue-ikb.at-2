@@ -1,0 +1,22 @@
+# systemd-xdg-autostart-generator behavior check
+
+test_date: 2026-12-27
+system_change: none; generator wrote only to temporary output directories
+service_started: no
+
+system_entry:
+  Type: Application
+  Exec: /usr/libexec/geoclue-2.0/demos/agent
+  Hidden: unset
+  generated_service_files: 1
+  generated_target_links: 1
+
+user_override:
+  Type: Application
+  Hidden: false
+  Exec: absent
+  generated_service_files: 0
+  generated_target_links: 0
+  generator_diagnostic: not generating unit, no Exec= line.
+
+A same-named user desktop entry overrides the system entry. A user entry without Exec does not inherit the system Exec and does not produce an autostart unit. This is why the checker does not fall back to the system Exec when such an override exists.

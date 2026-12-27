@@ -18,7 +18,9 @@ The examined case has limitations. The network evidence is a text `strace` captu
 
 The evidence supports statements about package state, D-Bus calls, process activity, scan timing, DNS, TCP, TLS parameters, record sizes, and the returned accuracy and description. Source code supports statements about request schema and program behavior.
 
-The evidence does not reveal the old request plaintext, identify a person who read the data, prove retention on the server, or establish intent. It does not prove that the two earlier `InUse` journal intervals produced network traffic. It does not show a precise location fix. The returned accuracy was 25,000 metres and the response used the `ipf` fallback.
+The evidence does not reveal the old request plaintext, identify a person who read the data, prove retention on the server, or establish intent. It does not prove that the two earlier `InUse` journal intervals produced network traffic. A Qt state file corroborates one historical position result, not its transport or physical accuracy. The returned accuracy was 25,000 metres and the response used the `ipf` fallback.
+
+The hospital network is a separate witness. Its resolver, DHCP, NAT, wireless-controller, association, and request logs are not in the laptop evidence. Their existence, retention, and ability to correlate the event are unknown. The visible remote recipient in the trace is BeaconDB. No hospital system is shown to have received the wireless list.
 
 ## Contact at ikb.at
 

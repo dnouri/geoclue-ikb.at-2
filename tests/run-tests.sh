@@ -584,7 +584,7 @@ out=$(HOME="$home" PATH="$bin:$PATH" GEOCLUE_ROOT="$root" \
   bash "$CHECK" 2>&1)
 assert_contains "running process beats hidden override" "$out" "Assessment: AFFECTED: demo agent running (PID 4321); autostart suppressed by Hidden=true user override"
 
-# --- Hidden=false user entry does not suppress system entry ----------------
+# --- Hidden=false user entry without Exec overrides the system entry -------
 t5="$WORK/hidden-false"
 root="$t5/root"
 home="$t5/home"
@@ -600,7 +600,7 @@ out=$(HOME="$home" PATH="$bin:$PATH" GEOCLUE_ROOT="$root" \
   FAKE_USER_NAME=alice FAKE_HOST_NAME=testhost \
   FAKE_DPKG_STATUS=installed FAKE_SYSTEMD_ACTIVE=0 \
   bash "$CHECK" 2>&1)
-assert_contains "Hidden=false user entry leaves system autostart active" "$out" "Assessment: AFFECTED: demo agent not running; autostart enabled (system entry)"
+assert_contains "Hidden=false user entry without Exec overrides system entry" "$out" "Assessment: UNAFFECTED: demo agent not running; user entry without Exec overrides system entry"
 
 # --- System Hidden=true entry ----------------------------------------------
 t6="$WORK/system-hidden"
@@ -684,6 +684,412 @@ assert_contains "help exits cleanly" "$out" "Usage: check-geoclue.sh"
 out=$(HOME="$home" PATH="$bin:/bin" GEOCLUE_ROOT="$root" bash "$CHECK" --bad-option 2>&1)
 assert_eq "unknown option exits 2" "$?" "2"
 assert_contains "unknown option explains error" "$out" "unknown argument"
+
+# --- Compiled endpoint and source-path fixtures ----------------------------
+t10="$WORK/compiled-endpoint"
+root="$t10/root"
+home="$t10/home"
+bin="$t10/bin"
+mkdir -p "$root/proc" "$root/usr/libexec" "$home"
+make_bin "$bin"
+write_config "$root"
+printf '[static-source]\nenable=true\n' >> "$root/etc/geoclue/geoclue.conf"
+printf 'prefix https://api.beacondb.net/v1/geolocate suffix\n' > "$root/usr/libexec/geoclue"
+before=$(snapshot_tree "$root")
+: > "$t10/forbidden"
+out=$(HOME="$home" PATH="$bin:$PATH" GEOCLUE_ROOT="$root" \
+  FAKE_DPKG_STATUS=installed FAKE_DPKG_VERSION=2.7.2-2 \
+  FAKE_FORBIDDEN_TRACE="$t10/forbidden" \
+  bash "$CHECK" 2>&1)
+assert_contains "check reads compiled BeaconDB endpoint" "$out" "compiled BeaconDB string: https://api.beacondb.net/v1/geolocate"
+assert_contains "check reports WiFi lookup path" "$out" "lookup path: WiFi source selected; other sources not assessed"
+assert_not_contains "compiled endpoint output hides config query secret" "$out" "SUPERSECRETKEY123"
+assert_eq "compiled endpoint fixture invokes no forbidden tool" "$(cat "$t10/forbidden")" ""
+assert_eq "compiled endpoint fixture leaves root unchanged" "$(snapshot_tree "$root")" "$before"
+
+t11="$WORK/static-only"
+root="$t11/root"
+home="$t11/home"
+bin="$t11/bin"
+mkdir -p "$root/proc" "$root/etc/geoclue" "$home"
+make_bin "$bin"
+cat > "$root/etc/geoclue/geoclue.conf" <<'EOF'
+[wifi]
+enable=false
+[static-source]
+enable=true
+EOF
+before=$(snapshot_tree "$root")
+: > "$t11/forbidden"
+out=$(HOME="$home" PATH="$bin:$PATH" GEOCLUE_ROOT="$root" \
+  FAKE_DPKG_STATUS=installed FAKE_DPKG_VERSION=2.7.2-2 \
+  FAKE_FORBIDDEN_TRACE="$t11/forbidden" \
+  bash "$CHECK" 2>&1)
+assert_contains "check identifies static source path" "$out" "lookup path: static source selected over GeoIP-only WiFi; other sources not assessed"
+assert_contains "check identifies package-source endpoint fallback" "$out" "Debian 2.7.2-2 rules set https://api.beacondb.net/v1/geolocate"
+
+bundle="$t11/bundle"
+HOME="$home" PATH="$bin:$PATH" GEOCLUE_ROOT="$root" \
+  FAKE_DPKG_STATUS=installed FAKE_DPKG_VERSION=2.7.2-2 \
+  bash "$COLLECT" --output "$bundle" >/dev/null 2>&1
+assert_eq "collector creates bundle for source-path fixture" "$?" "0"
+assert_eq "collector output directory is private" "$(stat -c '%a' "$bundle")" "700"
+assert_eq "static fixture invokes no forbidden tool" "$(cat "$t11/forbidden")" ""
+assert_eq "static fixture leaves root unchanged" "$(snapshot_tree "$root")" "$before"
+
+t12="$WORK/geoip-only"
+root="$t12/root"
+home="$t12/home"
+bin="$t12/bin"
+mkdir -p "$root/proc" "$root/etc/geoclue/conf.d" "$home"
+make_bin "$bin"
+cat > "$root/etc/geoclue/geoclue.conf" <<'EOF'
+[wifi]
+enable=false
+[static-source]
+enable=true
+EOF
+cat > "$root/etc/geoclue/conf.d/99-geoip.conf" <<'EOF'
+[static-source]
+enable=false
+EOF
+before=$(snapshot_tree "$root")
+: > "$t12/forbidden"
+out=$(HOME="$home" PATH="$bin:$PATH" GEOCLUE_ROOT="$root" \
+  FAKE_DPKG_STATUS=installed FAKE_DPKG_VERSION=2.7.2-2 \
+  FAKE_FORBIDDEN_TRACE="$t12/forbidden" \
+  bash "$CHECK" 2>&1)
+assert_contains "drop-in can select GeoIP-only source path" "$out" "lookup path: CITY GeoIP-only WiFi source selected; other sources not assessed"
+assert_contains "drop-in overrides static-source value" "$out" "static-source enable: false"
+assert_eq "GeoIP fixture invokes no forbidden tool" "$(cat "$t12/forbidden")" ""
+assert_eq "GeoIP fixture leaves root unchanged" "$(snapshot_tree "$root")" "$before"
+
+# --- Empty, default, invalid, unreadable, and quoted-path fixtures ----------
+t13="$WORK/empty-url"
+root="$t13/root"
+home="$t13/home"
+bin="$t13/bin"
+mkdir -p "$root/proc" "$root/etc/geoclue" "$home"
+make_bin "$bin"
+cat > "$root/etc/geoclue/geoclue.conf" <<'EOF'
+[wifi]
+enable=true
+url=
+[static-source]
+enable=true
+EOF
+out=$(HOME="$home" PATH="$bin:$PATH" GEOCLUE_ROOT="$root" \
+  FAKE_DPKG_STATUS=installed FAKE_DPKG_VERSION=2.7.2-2 \
+  bash "$CHECK" 2>&1)
+assert_contains "empty URL disables WiFi and 3G" "$out" "wifi url: explicitly empty; GeoClue disables WiFi and 3G"
+assert_contains "empty URL does not select WiFi lookup" "$out" "lookup path: static source selected over GeoIP-only WiFi"
+assert_contains "empty URL exposes post-load WiFi flag" "$out" "wifi enable: false (configured true)"
+
+t14="$WORK/default-wifi"
+root="$t14/root"
+home="$t14/home"
+bin="$t14/bin"
+mkdir -p "$root/proc" "$root/etc/geoclue" "$home"
+make_bin "$bin"
+printf '[static-source]\nenable=true\n' > "$root/etc/geoclue/geoclue.conf"
+out=$(HOME="$home" PATH="$bin:$PATH" GEOCLUE_ROOT="$root" \
+  FAKE_DPKG_STATUS=installed FAKE_DPKG_VERSION=2.7.2-2 \
+  bash "$CHECK" 2>&1)
+assert_contains "omitted WiFi Boolean retains enabled default" "$out" "lookup path: WiFi source selected"
+printf '[wifi]\nenable=not-a-boolean\n[static-source]\nenable=true\n' > "$root/etc/geoclue/geoclue.conf"
+out=$(HOME="$home" PATH="$bin:$PATH" GEOCLUE_ROOT="$root" \
+  FAKE_DPKG_STATUS=installed FAKE_DPKG_VERSION=2.7.2-2 \
+  bash "$CHECK" 2>&1)
+assert_contains "invalid WiFi Boolean retains enabled default" "$out" "lookup path: WiFi source selected"
+printf '[wifi]\nenable=off\n[static-source]\nenable=true\n' > "$root/etc/geoclue/geoclue.conf"
+out=$(HOME="$home" PATH="$bin:$PATH" GEOCLUE_ROOT="$root" bash "$CHECK" 2>&1)
+assert_contains "GLib-invalid off retains enabled default" "$out" "lookup path: WiFi source selected"
+printf '[wifi]\nenable=FALSE\n[static-source]\nenable=true\n' > "$root/etc/geoclue/geoclue.conf"
+out=$(HOME="$home" PATH="$bin:$PATH" GEOCLUE_ROOT="$root" bash "$CHECK" 2>&1)
+assert_contains "GLib-invalid uppercase Boolean retains enabled default" "$out" "lookup path: WiFi source selected"
+printf '[WIFI]\nenable=false\n[static-source]\nenable=true\n' > "$root/etc/geoclue/geoclue.conf"
+out=$(HOME="$home" PATH="$bin:$PATH" GEOCLUE_ROOT="$root" bash "$CHECK" 2>&1)
+assert_contains "uppercase WiFi group does not disable source" "$out" "lookup path: WiFi source selected"
+printf '[wifi]\nenable=false\n[static-source]\nenable=true\n' > "$root/etc/geoclue/geoclue.conf"
+mkdir -p "$root/etc/geoclue/conf.d"
+printf '[wifi]\nenable=off\n' > "$root/etc/geoclue/conf.d/99-invalid.conf"
+out=$(HOME="$home" PATH="$bin:$PATH" GEOCLUE_ROOT="$root" bash "$CHECK" 2>&1)
+assert_contains "invalid override retains prior false value" "$out" "lookup path: static source selected over GeoIP-only WiFi"
+
+t15="$WORK/unreadable-user"
+root="$t15/root"
+home="$t15/home"
+bin="$t15/bin"
+mkdir -p "$root" "$home"
+make_bin "$bin"
+write_system_desktop "$root"
+write_demo_binary "$root"
+write_user_desktop "$home" '[Desktop Entry]
+Type=Application'
+chmod 000 "$home/.config/autostart/geoclue-demo-agent.desktop"
+out=$(HOME="$home" PATH="$bin:$PATH" GEOCLUE_ROOT="$root" \
+  FAKE_DPKG_STATUS=installed FAKE_DPKG_VERSION=2.7.2-2 \
+  bash "$CHECK" 2>&1)
+assert_contains "unreadable user entry is unknown" "$out" "Assessment: UNKNOWN: demo agent not running; user entry unreadable"
+bundle="$t15/bundle"
+HOME="$home" PATH="$bin:$PATH" GEOCLUE_ROOT="$root" \
+  FAKE_DPKG_STATUS=installed FAKE_DPKG_VERSION=2.7.2-2 \
+  bash "$COLLECT" --output "$bundle" >/dev/null 2>&1
+assert_eq "unreadable-entry collector exits 0" "$?" "0"
+assert_contains "collector records unreadable user entry" "$(cat "$bundle/autostart.txt")" "user: present but unreadable"
+assert_contains "collector check retains UNKNOWN assessment" "$(cat "$bundle/check.txt")" "Assessment: UNKNOWN"
+chmod 600 "$home/.config/autostart/geoclue-demo-agent.desktop"
+
+t16="$WORK/collector-'quoted"
+root="$t16/root'fixture"
+home="$t16/home"
+bin="$t16/bin"
+mkdir -p "$root/proc" "$home"
+make_bin "$bin"
+bundle="$t16/out'bundle"
+collect_output=$(HOME="$home" PATH="$bin:$PATH" GEOCLUE_ROOT="$root" \
+  FAKE_DPKG_STATUS=installed FAKE_DPKG_VERSION=2.7.2-2 \
+  bash "$COLLECT" --output "$bundle" 2>&1)
+assert_eq "collector handles apostrophes in paths" "$?" "0"
+if (cd "$bundle" && sha256sum -c manifest.sha256 >/dev/null 2>&1); then
+  pass "quoted-path bundle manifest verifies"
+else
+  fail "quoted-path bundle manifest verifies"
+fi
+verify_command=$(printf '%s\n' "$collect_output" | awk '/^Verify with: / { sub(/^Verify with: /, ""); print }')
+bash -c "$verify_command" >/dev/null 2>&1
+assert_eq "printed verification command is shell-safe" "$?" "0"
+assert_eq "quoted-path check file is private" "$(stat -c '%a' "$bundle/check.txt")" "600"
+HOME="$home" PATH="$bin:$PATH" GEOCLUE_ROOT="$root" \
+  bash "$COLLECT" --output "$bundle" >/dev/null 2>&1
+assert_eq "collector refuses an existing output path" "$?" "1"
+
+t17="$WORK/quoted-exec"
+root="$t17/root"
+home="$t17/home"
+bin="$t17/bin"
+mkdir -p "$root" "$home"
+make_bin "$bin"
+write_system_desktop "$root"
+write_demo_binary "$root"
+sed -i 's#^Exec=.*#Exec="/usr/libexec/geoclue-2.0/demos/agent"#' "$root/etc/xdg/autostart/geoclue-demo-agent.desktop"
+out=$(HOME="$home" PATH="$bin:$PATH" GEOCLUE_ROOT="$root" \
+  FAKE_DPKG_STATUS=installed FAKE_DPKG_VERSION=2.7.2-2 \
+  bash "$CHECK" 2>&1)
+assert_contains "quoted Exec path matches demo agent" "$out" "Assessment: AFFECTED: demo agent not running; autostart enabled (system entry)"
+sed -i 's#^Exec=.*#Exec="/usr/libexec/geoclue-2.0/demos/agent" %U#' "$root/etc/xdg/autostart/geoclue-demo-agent.desktop"
+out=$(HOME="$home" PATH="$bin:$PATH" GEOCLUE_ROOT="$root" bash "$CHECK" 2>&1)
+assert_contains "quoted Exec plus field code matches demo agent" "$out" "Assessment: AFFECTED: demo agent not running; autostart enabled (system entry)"
+sed -i 's#^Exec=.*#Exec="/usr/libexec/geoclue-2.0/demos/agent" --synthetic-flag#' "$root/etc/xdg/autostart/geoclue-demo-agent.desktop"
+out=$(HOME="$home" PATH="$bin:$PATH" GEOCLUE_ROOT="$root" bash "$CHECK" 2>&1)
+assert_contains "quoted Exec plus argument matches demo agent" "$out" "Assessment: AFFECTED: demo agent not running; autostart enabled (system entry)"
+sed -i 's#^Exec=.*#Exec="/usr/libexec/geoclue-2.0/demos/agent helper" %f#' "$root/etc/xdg/autostart/geoclue-demo-agent.desktop"
+out=$(HOME="$home" PATH="$bin:$PATH" GEOCLUE_ROOT="$root" bash "$CHECK" 2>&1)
+assert_contains "different quoted executable is not affected" "$out" "Assessment: UNAFFECTED"
+sed -i 's#^Exec=.*#Exec=/usr/libexec/geoclue-2.0/demos/agent\\s%f#' "$root/etc/xdg/autostart/geoclue-demo-agent.desktop"
+out=$(HOME="$home" PATH="$bin:$PATH" GEOCLUE_ROOT="$root" bash "$CHECK" 2>&1)
+assert_contains "escaped-space Exec matches demo agent" "$out" "Assessment: AFFECTED: demo agent not running; autostart enabled (system entry)"
+sed -i 's#^Exec=.*#Exec="/usr/libexec/geoclue-2.0/demos/agent"\\s%f#' "$root/etc/xdg/autostart/geoclue-demo-agent.desktop"
+out=$(HOME="$home" PATH="$bin:$PATH" GEOCLUE_ROOT="$root" bash "$CHECK" 2>&1)
+assert_contains "quoted Exec plus escaped space matches demo agent" "$out" "Assessment: AFFECTED: demo agent not running; autostart enabled (system entry)"
+sed -i 's#^Exec=.*#Exec="/usr/libexec/geoclue-2.0/demos/agent"-helper %f#' "$root/etc/xdg/autostart/geoclue-demo-agent.desktop"
+out=$(HOME="$home" PATH="$bin:$PATH" GEOCLUE_ROOT="$root" bash "$CHECK" 2>&1)
+assert_contains "suffix after quoted path is a different executable" "$out" "Assessment: UNAFFECTED"
+
+if command -v setfacl >/dev/null 2>&1; then
+  t18="$WORK/acl-output"
+  root="$t18/root"
+  home="$t18/home"
+  bin="$t18/bin"
+  parent="$t18/parent"
+  mkdir -p "$root/proc" "$home" "$parent"
+  make_bin "$bin"
+  chmod 700 "$parent"
+  setfacl -m d:u::rwx,d:g::rwx,d:o::rx "$parent"
+  bundle="$parent/bundle"
+  HOME="$home" PATH="$bin:$PATH" GEOCLUE_ROOT="$root" \
+    bash "$COLLECT" --output "$bundle" >/dev/null 2>&1
+  assert_eq "collector succeeds under inherited default ACL" "$?" "0"
+  assert_eq "ACL fixture output directory is private" "$(stat -c '%a' "$bundle")" "700"
+  assert_eq "ACL fixture check file is private" "$(stat -c '%a' "$bundle/check.txt")" "600"
+fi
+
+# --- Malformed and unreadable configuration fixtures ------------------------
+t19="$WORK/unreadable-config"
+root="$t19/root"
+home="$t19/home"
+bin="$t19/bin"
+mkdir -p "$root/proc" "$root/etc/geoclue/conf.d" "$home"
+make_bin "$bin"
+printf '[wifi]\nenable=false\n[static-source]\nenable=true\n' > "$root/etc/geoclue/geoclue.conf"
+printf '[wifi]\nenable=true\n' > "$root/etc/geoclue/conf.d/99-override.conf"
+chmod 000 "$root/etc/geoclue/conf.d/99-override.conf"
+out=$(HOME="$home" PATH="$bin:$PATH" GEOCLUE_ROOT="$root" bash "$CHECK" 2>&1)
+assert_contains "unreadable drop-in makes source path unknown" "$out" "lookup path: UNKNOWN because configuration is unreadable or malformed"
+chmod 600 "$root/etc/geoclue/conf.d/99-override.conf"
+chmod 000 "$root/etc/geoclue/geoclue.conf"
+out=$(HOME="$home" PATH="$bin:$PATH" GEOCLUE_ROOT="$root" bash "$CHECK" 2>&1)
+assert_contains "unreadable main file makes source path unknown" "$out" "lookup path: UNKNOWN because configuration is unreadable or malformed"
+chmod 600 "$root/etc/geoclue/geoclue.conf"
+
+t20="$WORK/malformed-config"
+root="$t20/root"
+home="$t20/home"
+bin="$t20/bin"
+mkdir -p "$root/proc" "$root/etc/geoclue" "$home"
+make_bin "$bin"
+cat > "$root/etc/geoclue/geoclue.conf" <<'EOF'
+[wifi]
+enable=false
+enable=off
+[static-source]
+enable=true
+EOF
+out=$(HOME="$home" PATH="$bin:$PATH" GEOCLUE_ROOT="$root" bash "$CHECK" 2>&1)
+assert_contains "duplicate key makes configuration unknown" "$out" "lookup path: UNKNOWN because configuration is unreadable or malformed"
+printf 'garbage without a key\n' >> "$root/etc/geoclue/geoclue.conf"
+out=$(HOME="$home" PATH="$bin:$PATH" GEOCLUE_ROOT="$root" bash "$CHECK" 2>&1)
+assert_contains "malformed key file makes configuration unknown" "$out" "lookup path: UNKNOWN because configuration is unreadable or malformed"
+
+t21="$WORK/dotfile-config"
+root="$t21/root"
+home="$t21/home"
+bin="$t21/bin"
+mkdir -p "$root/proc" "$root/etc/geoclue/conf.d" "$home"
+make_bin "$bin"
+printf '[wifi]\nenable=false\n[static-source]\nenable=true\n' > "$root/etc/geoclue/geoclue.conf"
+printf '[wifi]\nenable=true\n' > "$root/etc/geoclue/conf.d/.50-override.conf"
+printf '[wifi]\nenable=false\n' > "$root/etc/geoclue/conf.d/99-override.conf"
+out=$(HOME="$home" PATH="$bin:$PATH" GEOCLUE_ROOT="$root" bash "$CHECK" 2>&1)
+assert_contains "dotfile override follows byte ordering and prior false value" "$out" "lookup path: static source selected over GeoIP-only WiFi"
+rm "$root/etc/geoclue/conf.d/99-override.conf"
+out=$(HOME="$home" PATH="$bin:$PATH" GEOCLUE_ROOT="$root" bash "$CHECK" 2>&1)
+assert_contains "dotfile override is included when effective" "$out" "lookup path: WiFi source selected"
+mv "$root/etc/geoclue/conf.d/.50-override.conf" "$root/etc/geoclue/conf.d/..50-override.conf"
+out=$(HOME="$home" PATH="$bin:$PATH" GEOCLUE_ROOT="$root" bash "$CHECK" 2>&1)
+assert_contains "two-dot override is included when effective" "$out" "lookup path: WiFi source selected"
+bundle="$t21/bundle"
+HOME="$home" PATH="$bin:$PATH" GEOCLUE_ROOT="$root" \
+  bash "$COLLECT" --output "$bundle" >/dev/null 2>&1
+assert_eq "collector handles two-dot override" "$?" "0"
+assert_contains "collector configuration includes two-dot override" "$(cat "$bundle/geoclue-config.txt")" "..50-override.conf"
+printf ';outside=1\n[wifi]\nenable=false\n[static-source]\nenable=true\n' > "$root/etc/geoclue/geoclue.conf"
+out=$(HOME="$home" PATH="$bin:$PATH" GEOCLUE_ROOT="$root" bash "$CHECK" 2>&1)
+assert_contains "semicolon key before first group makes configuration unknown" "$out" "lookup path: UNKNOWN because configuration is unreadable or malformed"
+assert_contains "unknown configuration does not assert WiFi value" "$out" "wifi enable: UNKNOWN"
+chmod 000 "$root/etc/geoclue/conf.d"
+out=$(HOME="$home" PATH="$bin:$PATH" GEOCLUE_ROOT="$root" bash "$CHECK" 2>&1)
+assert_contains "unlistable override directory makes configuration unknown" "$out" "lookup path: UNKNOWN because configuration is unreadable or malformed"
+chmod 700 "$root/etc/geoclue/conf.d"
+
+# --- Negative tests for the publication gate --------------------------------
+t22="$WORK/gate-regressions"
+mkdir -p "$t22"
+cp -a README.md docs evidence scripts tests LICENSE .gitignore "$t22/"
+git -C "$t22" init -q
+python3 "$t22/tests/verify-repository.py" > "$t22/baseline.out" 2>&1
+assert_eq "repository gate baseline copy passes" "$?" "0"
+cp "$t22/evidence/crosscheck-summary.json" "$t22/original.json"
+python3 - "$t22/evidence/crosscheck-summary.json" <<'PY'
+import json,sys
+p=sys.argv[1]
+d=json.load(open(p))
+d['historical_qt_state']['coordinates']={'lat'+'itude': 1.0, 'long'+'itude': 2.0}
+json.dump(d,open(p,'w'))
+PY
+python3 "$t22/tests/verify-repository.py" > "$t22/numeric-coordinates.out" 2>&1
+assert_eq "repository gate rejects numeric historical coordinates" "$?" "1"
+assert_contains "coordinate rejection names the redaction" "$(cat "$t22/numeric-coordinates.out")" "historical coordinates are exactly withheld"
+cp "$t22/original.json" "$t22/evidence/crosscheck-summary.json"
+python3 - "$t22/evidence/crosscheck-summary.json" <<'PY'
+import sys
+p=sys.argv[1]
+s=open(p).read()
+lat='lat'+'itude'
+lon='long'+'itude'
+replacement=f'"coordinates": {{"{lat}": 1, "{lon}": 2}}, "coordinates": "withheld"'
+s=s.replace('"coordinates": "withheld"', replacement)
+open(p,'w').write(s)
+PY
+python3 "$t22/tests/verify-repository.py" > "$t22/duplicate.out" 2>&1
+assert_eq "repository gate rejects duplicate JSON keys" "$?" "1"
+assert_contains "duplicate-key rejection names uniqueness" "$(cat "$t22/duplicate.out")" "unique keys"
+cp "$t22/original.json" "$t22/evidence/crosscheck-summary.json"
+python3 - "$t22/evidence/crosscheck-summary.json" <<'PY'
+import json,sys
+p=sys.argv[1]
+d=json.load(open(p))
+d['structural_inference']['status']=[]
+d['installation_batch']['geoclue_registration_local_time']={}
+d['historical_qt_state']['bytes']=True
+d['historical_qt_state']['transport']={'lat'+'itude': 1, 'long'+'itude': 2}
+d['security_context']['fix_commit']=7
+d['security_context']['observed_client_thresholds']='0'
+json.dump(d,open(p,'w'))
+PY
+python3 "$t22/tests/verify-repository.py" > "$t22/types.out" 2>&1
+assert_eq "repository gate rejects malformed leaf types" "$?" "1"
+assert_contains "malformed leaves reject nested coordinates" "$(cat "$t22/types.out")" "omits raw coordinate fields"
+cp "$t22/original.json" "$t22/evidence/crosscheck-summary.json"
+python3 - "$t22/evidence/crosscheck-summary.json" <<'PY'
+import json,sys
+p=sys.argv[1]
+d=json.load(open(p))
+d['captured_request']['start_to_done_seconds']=float('nan')
+json.dump(d,open(p,'w'))
+PY
+python3 "$t22/tests/verify-repository.py" > "$t22/nan.out" 2>&1
+assert_eq "repository gate rejects non-finite numbers" "$?" "1"
+cp "$t22/original.json" "$t22/evidence/crosscheck-summary.json"
+python3 - "$t22/evidence/crosscheck-summary.json" <<'PY'
+import json,sys
+p=sys.argv[1]
+d=json.load(open(p))
+d['captured_request']['client_tls_records']=12.5
+json.dump(d,open(p,'w'))
+PY
+python3 "$t22/tests/verify-repository.py" > "$t22/fraction.out" 2>&1
+assert_eq "repository gate rejects fractional record counts" "$?" "1"
+cp "$t22/original.json" "$t22/evidence/crosscheck-summary.json"
+python3 - "$t22/evidence/crosscheck-summary.json" <<'PY'
+import json,sys
+p=sys.argv[1]
+d=json.load(open(p))
+d['security_context']['upstream_issue']=218.0
+json.dump(d,open(p,'w'))
+PY
+python3 "$t22/tests/verify-repository.py" > "$t22/issue-float.out" 2>&1
+assert_eq "repository gate rejects floating issue number" "$?" "1"
+cp "$t22/original.json" "$t22/evidence/crosscheck-summary.json"
+marker='/home/'example
+printf '%s\n' "$marker" > "$t22/notes.csv"
+printf '%s\n' "$marker" > "$t22/plan.md"
+git -C "$t22" add -f plan.md
+printf '%s\n' "$marker" > "$t22/tests/repository-checks.txt"
+python3 "$t22/tests/verify-repository.py" > "$t22/privacy.out" 2>&1
+assert_eq "repository gate rejects privacy markers in arbitrary text files" "$?" "1"
+for file in notes.csv plan.md tests/repository-checks.txt; do
+  assert_contains "privacy scan includes $file" "$(cat "$t22/privacy.out")" "FAIL $file omits absolute home paths"
+done
+printf 'binary\0data\n' > "$t22/blob.dat"
+python3 "$t22/tests/verify-repository.py" > "$t22/binary.out" 2>&1
+assert_eq "repository gate fails closed on binary content" "$?" "1"
+ln -s "$marker" "$t22/link-canary"
+git -C "$t22" add -f link-canary
+python3 "$t22/tests/verify-repository.py" > "$t22/symlink.out" 2>&1
+assert_eq "repository gate rejects private symlink text" "$?" "1"
+assert_contains "privacy scan includes symlink text" "$(cat "$t22/symlink.out")" "FAIL link-canary omits absolute home paths"
+ln -sfn /harmless "$t22/link-canary"
+python3 "$t22/tests/verify-repository.py" > "$t22/staged-symlink.out" 2>&1
+assert_eq "repository gate checks staged symlink text too" "$?" "1"
+assert_contains "staged symlink private text is rejected" "$(cat "$t22/staged-symlink.out")" "FAIL link-canary omits absolute home paths"
+rm "$t22/link-canary"
+printf 'harmless\n' > "$t22/link-canary"
+python3 "$t22/tests/verify-repository.py" > "$t22/replaced-symlink.out" 2>&1
+assert_eq "staged symlink is checked when replaced by a file" "$?" "1"
+rm "$t22/link-canary"
+python3 "$t22/tests/verify-repository.py" > "$t22/deleted-symlink.out" 2>&1
+assert_eq "staged symlink is checked when deleted from worktree" "$?" "1"
 
 printf '\nTESTS: %s passed, %s failed\n' "$PASS_COUNT" "$FAIL_COUNT"
 if [ "$FAIL_COUNT" -ne 0 ]; then

@@ -1,0 +1,23 @@
+# Redacted Qt Positioning state decode
+
+source_artifact: E16 in manifest.tsv
+source_bytes: 41
+source_sha256: 6c9785b30eed7b05edf23c2d66b874e8b07bccbc7f1d5be0016af9ea0276a2d9
+serialization: big-endian QDataStream layout consistent with QGeoPositionInfo
+julian_day: present
+milliseconds_since_midnight: 13332000
+time_specifier: 0 (local time)
+stored_local_timestamp: 2026-06-27T03:42:12
+latitude: <redacted>
+longitude: <redacted>
+altitude: NaN
+position_attribute_count: 0
+journal_interval_start: 2026-06-27T03:42:03 local
+journal_interval_end: 2026-06-27T03:42:21 local
+inside_in_use_interval: true
+night_light_automatic_values_match_after_two_decimal_rounding: true
+network_transport_proven: false
+physical_presence_proven: false
+accuracy_or_request_count_proven: false
+
+The file proves a stored position result. The December file modification time is not the June result timestamp. Qt client state is separate from GeoClue's RAM-only daemon cache. The exact historical coordinates are withheld.

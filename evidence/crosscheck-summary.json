@@ -1,0 +1,73 @@
+{
+  "schema": "geoclue-crosscheck-v1",
+  "research_date": "2026-12-27",
+  "second_report": "https://github.com/dnouri/geoclue-ikb.at",
+  "captured_request": {
+    "date": "2026-12-26",
+    "scan_request_to_done_seconds": 4.126492,
+    "start_to_done_seconds": 4.127030,
+    "start_to_location_updated_seconds": 5.975627,
+    "client_tls_records": 12,
+    "client_wire_bytes": 12783,
+    "server_tls_records": 13,
+    "server_wire_bytes": 5173,
+    "session_tls_records": 25,
+    "session_wire_bytes": 17956,
+    "largest_request_record_wire_bytes": 11316,
+    "request_phase_wire_bytes": 11575,
+    "request_phase_ciphertext_bytes": 11550
+  },
+  "structural_inference": {
+    "http2_favored": true,
+    "negotiated_alpn_observed": false,
+    "assumptions": [
+      "no TLS padding",
+      "expected libsoup and nghttp2 framing",
+      "one DATA frame"
+    ],
+    "candidate_plaintext_frame_bytes": [24, 27, 13, 107, 11294],
+    "candidate_json_bytes": 11285,
+    "status": "INFERRED, not decrypted"
+  },
+  "recovered_bss_census": {
+    "initial_property_replies": 105,
+    "scan_added": 62,
+    "removed": 7,
+    "remaining_rows": 160,
+    "empty_name_rows": 29,
+    "nonempty_candidate_rows": 131,
+    "candidate_signals_recovered": 112,
+    "candidate_signals_truncated": 19,
+    "distinct_names_count_only": 8,
+    "age_zero_json_baseline_bytes": 10875,
+    "inferred_body_minus_baseline_bytes": 410,
+    "transmitted_count_status": "INFERRED, not decrypted"
+  },
+  "installation_batch": {
+    "date": "2025-09-11",
+    "package_list_writes": 2250,
+    "earlier_report_subset": 1445,
+    "geoclue_registration_local_time": "2025-09-11T12:11:21.335992643+02:00",
+    "exact_transaction": "GAP",
+    "initial_installation": "INFERRED from package metadata"
+  },
+  "historical_qt_state": {
+    "bytes": 41,
+    "sha256": "6c9785b30eed7b05edf23c2d66b874e8b07bccbc7f1d5be0016af9ea0276a2d9",
+    "stored_local_timestamp": "2026-06-27T03:42:12",
+    "inside_in_use_interval": true,
+    "coordinates": "withheld",
+    "transport": "GAP",
+    "physical_presence": "GAP"
+  },
+  "security_context": {
+    "upstream_issue": 218,
+    "examined_build_contains_old_code": true,
+    "fixed_upstream_release": "2.8.1",
+    "fix_commit": "e2d5ae9ae5cd18d406cdf513e6a65fc09366ef23",
+    "observed_client_thresholds": 0,
+    "observed_event_exercised_issue": false,
+    "published_cve_found_on_research_date": false,
+    "submission_made": false
+  }
+}

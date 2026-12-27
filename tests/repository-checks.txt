@@ -1,101 +1,220 @@
+PASS .gitignore staged blob is readable
+PASS .gitignore uses plain punctuation
+PASS .gitignore omits absolute home paths
+PASS .gitignore omits raw coordinate fields
+PASS .gitignore omits non-fixture MAC-like identifiers
+PASS .gitignore omits private IPv4 addresses
+PASS LICENSE staged blob is readable
 PASS LICENSE uses plain punctuation
 PASS LICENSE omits absolute home paths
 PASS LICENSE omits raw coordinate fields
-PASS LICENSE omits MAC-like identifiers
+PASS LICENSE omits non-fixture MAC-like identifiers
 PASS LICENSE omits private IPv4 addresses
+PASS README.md staged blob is readable
 PASS README.md uses plain punctuation
 PASS README.md omits absolute home paths
 PASS README.md omits raw coordinate fields
-PASS README.md omits MAC-like identifiers
+PASS README.md omits non-fixture MAC-like identifiers
 PASS README.md omits private IPv4 addresses
+PASS docs/assets/geoclue-request.svg staged blob is readable
 PASS docs/assets/geoclue-request.svg uses plain punctuation
 PASS docs/assets/geoclue-request.svg omits absolute home paths
 PASS docs/assets/geoclue-request.svg omits raw coordinate fields
-PASS docs/assets/geoclue-request.svg omits MAC-like identifiers
+PASS docs/assets/geoclue-request.svg omits non-fixture MAC-like identifiers
 PASS docs/assets/geoclue-request.svg omits private IPv4 addresses
+PASS docs/case-study.md staged blob is readable
 PASS docs/case-study.md uses plain punctuation
 PASS docs/case-study.md omits absolute home paths
 PASS docs/case-study.md omits raw coordinate fields
-PASS docs/case-study.md omits MAC-like identifiers
+PASS docs/case-study.md omits non-fixture MAC-like identifiers
 PASS docs/case-study.md omits private IPv4 addresses
+PASS docs/evidence.md staged blob is readable
 PASS docs/evidence.md uses plain punctuation
 PASS docs/evidence.md omits absolute home paths
 PASS docs/evidence.md omits raw coordinate fields
-PASS docs/evidence.md omits MAC-like identifiers
+PASS docs/evidence.md omits non-fixture MAC-like identifiers
 PASS docs/evidence.md omits private IPv4 addresses
+PASS docs/hardening.md staged blob is readable
+PASS docs/hardening.md uses plain punctuation
+PASS docs/hardening.md omits absolute home paths
+PASS docs/hardening.md omits raw coordinate fields
+PASS docs/hardening.md omits non-fixture MAC-like identifiers
+PASS docs/hardening.md omits private IPv4 addresses
+PASS docs/legal-and-disclosure.md staged blob is readable
 PASS docs/legal-and-disclosure.md uses plain punctuation
 PASS docs/legal-and-disclosure.md omits absolute home paths
 PASS docs/legal-and-disclosure.md omits raw coordinate fields
-PASS docs/legal-and-disclosure.md omits MAC-like identifiers
+PASS docs/legal-and-disclosure.md omits non-fixture MAC-like identifiers
 PASS docs/legal-and-disclosure.md omits private IPv4 addresses
+PASS docs/protocol.md staged blob is readable
 PASS docs/protocol.md uses plain punctuation
 PASS docs/protocol.md omits absolute home paths
 PASS docs/protocol.md omits raw coordinate fields
-PASS docs/protocol.md omits MAC-like identifiers
+PASS docs/protocol.md omits non-fixture MAC-like identifiers
 PASS docs/protocol.md omits private IPv4 addresses
+PASS docs/provenance.md staged blob is readable
+PASS docs/provenance.md uses plain punctuation
+PASS docs/provenance.md omits absolute home paths
+PASS docs/provenance.md omits raw coordinate fields
+PASS docs/provenance.md omits non-fixture MAC-like identifiers
+PASS docs/provenance.md omits private IPv4 addresses
+PASS docs/security-context.md staged blob is readable
+PASS docs/security-context.md uses plain punctuation
+PASS docs/security-context.md omits absolute home paths
+PASS docs/security-context.md omits raw coordinate fields
+PASS docs/security-context.md omits non-fixture MAC-like identifiers
+PASS docs/security-context.md omits private IPv4 addresses
+PASS evidence/README.md staged blob is readable
 PASS evidence/README.md uses plain punctuation
 PASS evidence/README.md omits absolute home paths
 PASS evidence/README.md omits raw coordinate fields
-PASS evidence/README.md omits MAC-like identifiers
+PASS evidence/README.md omits non-fixture MAC-like identifiers
 PASS evidence/README.md omits private IPv4 addresses
+PASS evidence/autostart-generator.txt staged blob is readable
+PASS evidence/autostart-generator.txt uses plain punctuation
+PASS evidence/autostart-generator.txt omits absolute home paths
+PASS evidence/autostart-generator.txt omits raw coordinate fields
+PASS evidence/autostart-generator.txt omits non-fixture MAC-like identifiers
+PASS evidence/autostart-generator.txt omits private IPv4 addresses
+PASS evidence/crosscheck-summary.json staged blob is readable
+PASS evidence/crosscheck-summary.json uses plain punctuation
+PASS evidence/crosscheck-summary.json omits absolute home paths
+PASS evidence/crosscheck-summary.json omits raw coordinate fields
+PASS evidence/crosscheck-summary.json omits non-fixture MAC-like identifiers
+PASS evidence/crosscheck-summary.json omits private IPv4 addresses
+PASS evidence/historical-position.txt staged blob is readable
+PASS evidence/historical-position.txt uses plain punctuation
+PASS evidence/historical-position.txt omits absolute home paths
+PASS evidence/historical-position.txt omits raw coordinate fields
+PASS evidence/historical-position.txt omits non-fixture MAC-like identifiers
+PASS evidence/historical-position.txt omits private IPv4 addresses
+PASS evidence/installation-batch.tsv staged blob is readable
+PASS evidence/installation-batch.tsv uses plain punctuation
+PASS evidence/installation-batch.tsv omits absolute home paths
+PASS evidence/installation-batch.tsv omits raw coordinate fields
+PASS evidence/installation-batch.tsv omits non-fixture MAC-like identifiers
+PASS evidence/installation-batch.tsv omits private IPv4 addresses
+PASS evidence/manifest.tsv staged blob is readable
 PASS evidence/manifest.tsv uses plain punctuation
 PASS evidence/manifest.tsv omits absolute home paths
 PASS evidence/manifest.tsv omits raw coordinate fields
-PASS evidence/manifest.tsv omits MAC-like identifiers
+PASS evidence/manifest.tsv omits non-fixture MAC-like identifiers
 PASS evidence/manifest.tsv omits private IPv4 addresses
+PASS evidence/observed-client.txt staged blob is readable
 PASS evidence/observed-client.txt uses plain punctuation
 PASS evidence/observed-client.txt omits absolute home paths
 PASS evidence/observed-client.txt omits raw coordinate fields
-PASS evidence/observed-client.txt omits MAC-like identifiers
+PASS evidence/observed-client.txt omits non-fixture MAC-like identifiers
 PASS evidence/observed-client.txt omits private IPv4 addresses
+PASS evidence/observed-tls-records.tsv staged blob is readable
 PASS evidence/observed-tls-records.tsv uses plain punctuation
 PASS evidence/observed-tls-records.tsv omits absolute home paths
 PASS evidence/observed-tls-records.tsv omits raw coordinate fields
-PASS evidence/observed-tls-records.tsv omits MAC-like identifiers
+PASS evidence/observed-tls-records.tsv omits non-fixture MAC-like identifiers
 PASS evidence/observed-tls-records.tsv omits private IPv4 addresses
+PASS evidence/package-integrity.txt staged blob is readable
+PASS evidence/package-integrity.txt uses plain punctuation
+PASS evidence/package-integrity.txt omits absolute home paths
+PASS evidence/package-integrity.txt omits raw coordinate fields
+PASS evidence/package-integrity.txt omits non-fixture MAC-like identifiers
+PASS evidence/package-integrity.txt omits private IPv4 addresses
+PASS scripts/check-geoclue.sh staged blob is readable
 PASS scripts/check-geoclue.sh uses plain punctuation
 PASS scripts/check-geoclue.sh omits absolute home paths
 PASS scripts/check-geoclue.sh omits raw coordinate fields
-PASS scripts/check-geoclue.sh omits MAC-like identifiers
+PASS scripts/check-geoclue.sh omits non-fixture MAC-like identifiers
 PASS scripts/check-geoclue.sh omits private IPv4 addresses
+PASS scripts/collect-geoclue-evidence.sh staged blob is readable
 PASS scripts/collect-geoclue-evidence.sh uses plain punctuation
 PASS scripts/collect-geoclue-evidence.sh omits absolute home paths
 PASS scripts/collect-geoclue-evidence.sh omits raw coordinate fields
-PASS scripts/collect-geoclue-evidence.sh omits MAC-like identifiers
+PASS scripts/collect-geoclue-evidence.sh omits non-fixture MAC-like identifiers
 PASS scripts/collect-geoclue-evidence.sh omits private IPv4 addresses
+PASS tests/README.md staged blob is readable
 PASS tests/README.md uses plain punctuation
 PASS tests/README.md omits absolute home paths
 PASS tests/README.md omits raw coordinate fields
-PASS tests/README.md omits MAC-like identifiers
+PASS tests/README.md omits non-fixture MAC-like identifiers
 PASS tests/README.md omits private IPv4 addresses
+PASS tests/live-check.txt staged blob is readable
 PASS tests/live-check.txt uses plain punctuation
 PASS tests/live-check.txt omits absolute home paths
 PASS tests/live-check.txt omits raw coordinate fields
-PASS tests/live-check.txt omits MAC-like identifiers
+PASS tests/live-check.txt omits non-fixture MAC-like identifiers
 PASS tests/live-check.txt omits private IPv4 addresses
+PASS tests/repository-checks.txt staged blob is readable
+PASS tests/repository-checks.txt uses plain punctuation
+PASS tests/repository-checks.txt omits absolute home paths
+PASS tests/repository-checks.txt omits raw coordinate fields
+PASS tests/repository-checks.txt omits non-fixture MAC-like identifiers
+PASS tests/repository-checks.txt omits private IPv4 addresses
+PASS tests/results.txt staged blob is readable
 PASS tests/results.txt uses plain punctuation
 PASS tests/results.txt omits absolute home paths
 PASS tests/results.txt omits raw coordinate fields
-PASS tests/results.txt omits MAC-like identifiers
+PASS tests/results.txt omits non-fixture MAC-like identifiers
 PASS tests/results.txt omits private IPv4 addresses
+PASS tests/run-tests.sh staged blob is readable
 PASS tests/run-tests.sh uses plain punctuation
 PASS tests/run-tests.sh omits absolute home paths
 PASS tests/run-tests.sh omits raw coordinate fields
+PASS tests/run-tests.sh omits non-fixture MAC-like identifiers
+PASS tests/run-tests.sh omits private IPv4 addresses
+PASS tests/verify-repository.py staged blob is readable
 PASS tests/verify-repository.py uses plain punctuation
 PASS tests/verify-repository.py omits absolute home paths
 PASS tests/verify-repository.py omits raw coordinate fields
-PASS tests/verify-repository.py omits MAC-like identifiers
+PASS tests/verify-repository.py omits non-fixture MAC-like identifiers
 PASS tests/verify-repository.py omits private IPv4 addresses
 PASS README has one H1
 PASS README publishes the verified general contact
 PASS README publishes the data-protection contact
 PASS README labels the wireless-array inference
 PASS README limits the AFFECTED label
+PASS README records the current fixture count
+PASS README documents unreadable autostart state
+PASS generated evidence directories are ignored
+PASS README stays within 450 lines
+PASS .gitignore omits the unverified contact
+PASS LICENSE omits the unverified contact
+PASS README.md omits the unverified contact
+PASS docs/assets/geoclue-request.svg omits the unverified contact
+PASS docs/case-study.md omits the unverified contact
+PASS docs/evidence.md omits the unverified contact
+PASS docs/hardening.md omits the unverified contact
+PASS docs/legal-and-disclosure.md omits the unverified contact
+PASS docs/protocol.md omits the unverified contact
+PASS docs/provenance.md omits the unverified contact
+PASS docs/security-context.md omits the unverified contact
+PASS evidence/README.md omits the unverified contact
+PASS evidence/autostart-generator.txt omits the unverified contact
+PASS evidence/crosscheck-summary.json omits the unverified contact
+PASS evidence/historical-position.txt omits the unverified contact
+PASS evidence/installation-batch.tsv omits the unverified contact
+PASS evidence/manifest.tsv omits the unverified contact
+PASS evidence/observed-client.txt omits the unverified contact
+PASS evidence/observed-tls-records.tsv omits the unverified contact
+PASS evidence/package-integrity.txt omits the unverified contact
+PASS scripts/check-geoclue.sh omits the unverified contact
+PASS scripts/collect-geoclue-evidence.sh omits the unverified contact
+PASS tests/README.md omits the unverified contact
+PASS tests/live-check.txt omits the unverified contact
+PASS tests/repository-checks.txt omits the unverified contact
+PASS tests/results.txt omits the unverified contact
+PASS tests/run-tests.sh omits the unverified contact
+PASS active probe is absent from read-only scripts
+PASS raw recovered wireless table is absent
 PASS README.md resolves scripts/collect-geoclue-evidence.sh
 PASS README.md resolves docs/case-study.md
+PASS README.md resolves docs/provenance.md
+PASS README.md resolves docs/provenance.md
+PASS README.md resolves evidence/historical-position.txt
+PASS README.md resolves docs/security-context.md
+PASS README.md resolves docs/protocol.md
 PASS README.md resolves docs/evidence.md
 PASS README.md resolves docs/protocol.md
 PASS README.md resolves docs/legal-and-disclosure.md
+PASS README.md resolves docs/hardening.md
 PASS README.md resolves scripts/check-geoclue.sh
 PASS README.md resolves scripts/collect-geoclue-evidence.sh
 PASS README.md resolves tests/run-tests.sh
@@ -105,26 +224,127 @@ PASS README.md resolves tests/README.md
 PASS README.md resolves tests/live-check.txt
 PASS README.md resolves docs/case-study.md
 PASS README.md resolves docs/protocol.md
+PASS README.md resolves docs/provenance.md
+PASS README.md resolves docs/security-context.md
+PASS README.md resolves docs/hardening.md
 PASS README.md resolves docs/evidence.md
 PASS README.md resolves docs/legal-and-disclosure.md
 PASS README.md resolves scripts/check-geoclue.sh
 PASS README.md resolves scripts/collect-geoclue-evidence.sh
 PASS README.md resolves tests/run-tests.sh
 PASS README.md resolves docs/assets/geoclue-request.svg
+PASS docs/case-study.md resolves provenance.md
 PASS docs/evidence.md resolves ../evidence/observed-client.txt
 PASS docs/evidence.md resolves ../evidence/observed-tls-records.tsv
 PASS docs/evidence.md resolves ../evidence/manifest.tsv
+PASS docs/evidence.md resolves ../evidence/crosscheck-summary.json
+PASS docs/evidence.md resolves ../evidence/installation-batch.tsv
+PASS docs/evidence.md resolves ../evidence/historical-position.txt
+PASS docs/evidence.md resolves ../evidence/package-integrity.txt
+PASS docs/evidence.md resolves ../evidence/autostart-generator.txt
 PASS docs/evidence.md resolves ../evidence/README.md
+PASS docs/hardening.md resolves security-context.md
+PASS docs/provenance.md resolves ../evidence/installation-batch.tsv
+PASS docs/provenance.md resolves ../evidence/package-integrity.txt
+PASS docs/provenance.md resolves ../evidence/historical-position.txt
+PASS docs/security-context.md resolves hardening.md
 PASS diagram parses as SVG
 PASS diagram contains animation
 PASS diagram omits coordinate fields
 PASS TLS table has 25 records
 PASS TLS table client total is 12783 bytes
 PASS TLS table server total is 5173 bytes
+PASS TLS table session total is 17956 bytes
 PASS TLS table largest record is 11316 bytes
-PASS private evidence manifest has 14 entries
+PASS inferred JSON arithmetic yields 11285 bytes
+PASS largest record ciphertext is 11311 bytes
+PASS private and saved-source evidence manifest has 22 entries
 PASS manifest hashes are SHA-256
 PASS manifest byte counts are positive
+PASS cross-check JSON has the exact top-level schema
+PASS cross-check JSON declares its schema
+PASS cross-check JSON has the exact captured_request schema
+PASS cross-check JSON has the exact structural_inference schema
+PASS cross-check JSON has the exact recovered_bss_census schema
+PASS cross-check JSON has the exact installation_batch schema
+PASS cross-check JSON has the exact historical_qt_state schema
+PASS cross-check JSON has the exact security_context schema
+PASS cross-check schema name is a string
+PASS cross-check research date is a string
+PASS cross-check peer URL is a string
+PASS captured request date is a string
+PASS captured request scan_request_to_done_seconds is finite numeric
+PASS captured request start_to_done_seconds is finite numeric
+PASS captured request start_to_location_updated_seconds is finite numeric
+PASS captured request client_tls_records is finite numeric
+PASS captured request client_tls_records is an integer
+PASS captured request client_wire_bytes is finite numeric
+PASS captured request client_wire_bytes is an integer
+PASS captured request server_tls_records is finite numeric
+PASS captured request server_tls_records is an integer
+PASS captured request server_wire_bytes is finite numeric
+PASS captured request server_wire_bytes is an integer
+PASS captured request session_tls_records is finite numeric
+PASS captured request session_tls_records is an integer
+PASS captured request session_wire_bytes is finite numeric
+PASS captured request session_wire_bytes is an integer
+PASS captured request largest_request_record_wire_bytes is finite numeric
+PASS captured request largest_request_record_wire_bytes is an integer
+PASS captured request request_phase_wire_bytes is finite numeric
+PASS captured request request_phase_wire_bytes is an integer
+PASS captured request request_phase_ciphertext_bytes is finite numeric
+PASS captured request request_phase_ciphertext_bytes is an integer
+PASS HTTP inference http2_favored is Boolean
+PASS HTTP inference negotiated_alpn_observed is Boolean
+PASS HTTP assumptions are a string list
+PASS HTTP inference status is a string
+PASS candidate JSON size is an integer
+PASS candidate frame sizes are an integer list
+PASS BSS census initial_property_replies is an integer
+PASS BSS census scan_added is an integer
+PASS BSS census removed is an integer
+PASS BSS census remaining_rows is an integer
+PASS BSS census empty_name_rows is an integer
+PASS BSS census nonempty_candidate_rows is an integer
+PASS BSS census candidate_signals_recovered is an integer
+PASS BSS census candidate_signals_truncated is an integer
+PASS BSS census distinct_names_count_only is an integer
+PASS BSS census age_zero_json_baseline_bytes is an integer
+PASS BSS census inferred_body_minus_baseline_bytes is an integer
+PASS transmitted-count status is a string
+PASS historical coordinates are exactly withheld
+PASS Qt byte count is an integer
+PASS Qt timestamp is a string
+PASS Qt transport status is a string
+PASS Qt physical-presence status is a string
+PASS Qt interval flag is Boolean
+PASS Qt hash is SHA-256
+PASS installation batch date has the correct type
+PASS installation batch package_list_writes has the correct type
+PASS installation batch earlier_report_subset has the correct type
+PASS installation batch geoclue_registration_local_time has the correct type
+PASS installation batch exact_transaction has the correct type
+PASS installation batch initial_installation has the correct type
+PASS security issue number is integer 218
+PASS fixed release is a string
+PASS fix commit is a full hash
+PASS observed thresholds are finite numeric
+PASS observed thresholds are zero
+PASS security context examined_build_contains_old_code is Boolean
+PASS security context observed_event_exercised_issue is Boolean
+PASS security context published_cve_found_on_research_date is Boolean
+PASS security context submission_made is Boolean
+PASS cross-check JSON has the session total
+PASS cross-check JSON labels the inferred body size
+PASS cross-check JSON has 160 remaining rows
+PASS cross-check JSON has 131 candidates
+PASS cross-check JSON retains 19 missing signals
+PASS cross-check JSON has the JSON-GLib baseline
+PASS cross-check JSON has the complete package batch
+PASS cross-check JSON separates issue 218 from the observed request
+PASS cross-check JSON records no submission
+PASS installation phases sum to 2250
+PASS installation table records the complete total
 PASS collect-geoclue-evidence.sh sends no location request
 PASS collect-geoclue-evidence.sh invokes no web client
 PASS check-geoclue.sh sends no location request

@@ -1,12 +1,17 @@
 # Public evidence notes
 
-The raw case artifacts remain private because they contain wireless identifiers, coordinates, local account data, or unrelated messages. This directory publishes only sanitized derivatives and hashes.
+Sensitive raw case artifacts remain private because they contain wireless identifiers, historical coordinates, local account data, or unrelated messages. Saved Debian packages and upstream sources also have hash entries. This directory publishes sanitized derivatives and hashes.
 
 - `observed-client.txt` reproduces the investigation client's D-Bus transcript with coordinates and meaningless motion values redacted. It derives from E02 in `manifest.tsv`.
 - `observed-tls-records.tsv` lists the 25 TLS records reconstructed from E01. Application data remains encrypted. The table records byte lengths, not plaintext.
-- `manifest.tsv` records byte counts and SHA-256 hashes of the private case artifacts.
+- `manifest.tsv` records byte counts and SHA-256 hashes of private case artifacts and saved source artifacts.
+- `crosscheck-summary.json` records the verified totals, inferred framing, recovered census, installation batch, historical-state limits, and issue #218 context.
+- `installation-batch.tsv` records the 2,250 package-list writes and component times without personal data.
+- `historical-position.txt` records the Qt serialization layout and timestamp with coordinates redacted.
+- `package-integrity.txt` records archive, daemon, and agent hashes with verification limits.
+- `autostart-generator.txt` records the real generator's treatment of a no-Exec user override.
 
-The hashes were computed on 2026-12-27. They allow a custodian to check whether those private files change later. They do not prove who created the files, when the events occurred, or that the observations are complete. There is no signed timestamp, forensic disk image, full packet capture, or TLS key log.
+The hashes were computed on 2026-12-27. They allow a custodian to check whether those files change later. They do not prove who created the files, when the events occurred, or that the observations are complete. There is no signed timestamp, forensic disk image, full packet capture, or TLS key log.
 
 E10 is a preserved journal export after an unrelated secret was redacted. It is a derivative and must not be represented as an untouched original. The other private files may also contain personal or wireless data and are not published.
 

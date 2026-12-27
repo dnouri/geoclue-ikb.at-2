@@ -68,7 +68,7 @@
     <circle cx="745" cy="267" r="27" fill="none" stroke="#ffcf70" class="pulse delay1"/>
     <text x="745" y="321" text-anchor="middle" class="label">WPA</text>
     <text x="745" y="346" text-anchor="middle" class="small">passive scan</text>
-    <text x="745" y="366" text-anchor="middle" class="tiny">4.127 seconds</text>
+    <text x="745" y="366" text-anchor="middle" class="tiny">4.126 seconds</text>
 
     <rect class="node" x="1010" y="210" width="135" height="190" rx="14"/>
     <path d="M1042 266h70M1042 279h70M1042 292h48" stroke="#b799ff" stroke-width="3"/>

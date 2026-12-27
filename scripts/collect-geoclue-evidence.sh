@@ -11,6 +11,7 @@ ROOT=${ROOT%/}
 export GEOCLUE_ROOT="$ROOT"
 WANT_LOGS=0
 OUTDIR=""
+umask 077
 
 usage() {
   cat <<'EOF'
@@ -136,27 +137,28 @@ sanitize_logs() {
 if [ -z "$OUTDIR" ]; then
   OUTDIR="geoclue-evidence-$(date -u +%Y%m%dT%H%M%SZ)"
 fi
-if [ -e "$OUTDIR" ]; then
-  if [ ! -d "$OUTDIR" ] || [ -n "$(ls -A "$OUTDIR" 2>/dev/null)" ]; then
-    printf 'collect-geoclue-evidence.sh: output path exists and is not an empty directory: %s\n' "$OUTDIR" >&2
-    exit 1
-  fi
-else
-  if ! mkdir -p "$OUTDIR"; then
-    printf 'collect-geoclue-evidence.sh: cannot create output directory: %s\n' "$OUTDIR" >&2
-    exit 1
-  fi
+if [ -e "$OUTDIR" ] || [ -L "$OUTDIR" ]; then
+  printf 'collect-geoclue-evidence.sh: output path already exists: %s\n' "$OUTDIR" >&2
+  exit 1
+fi
+if ! mkdir -m 700 "$OUTDIR"; then
+  printf 'collect-geoclue-evidence.sh: cannot create a new mode-700 output directory: %s\n' "$OUTDIR" >&2
+  exit 1
+fi
+if ! chmod 700 "$OUTDIR"; then
+  printf 'collect-geoclue-evidence.sh: cannot restrict output directory: %s\n' "$OUTDIR" >&2
+  exit 1
 fi
 
 run_probe() {
   target=$1
-  command=$2
+  shift
   stamp=$(now_utc)
-  output=$(bash -c "$command" 2>&1)
+  output=$("$@" 2>&1)
   status=$?
   {
     printf '# collected_utc: %s\n' "$stamp"
-    printf '# command: %s\n' "$(printf '%s\n' "$command" | sanitize)"
+    printf '# command: %s\n' "$(printf '%q ' "$@" | sanitize)"
     printf '# exit_status: %s\n' "$status"
     printf '# --- output ---\n'
     if [ -n "$output" ]; then
@@ -223,7 +225,7 @@ Limits:
 - systemd user state is collected only when systemctl --user is reachable; system-wide
   geoclue.service state is not collected
 - GeoClue configuration reads /etc/geoclue/geoclue.conf and /etc/geoclue/conf.d/*.conf;
-  compiled-in default endpoints are not inspected
+  check.txt also records the compiled BeaconDB string when the daemon binary is readable
 - optional logs cover the last 24 hours, priority info or higher, at most 20 matching
   lines from the exact demo executable in the user journal and geoclue.service in the
   system journal; journal permissions may limit system results
@@ -232,47 +234,46 @@ EOF
 
 if [ -f "$SCRIPT_DIR/check-geoclue.sh" ]; then
   if [ "$WANT_LOGS" -eq 1 ]; then
-    check_command="bash \"$SCRIPT_DIR/check-geoclue.sh\" --logs"
+    run_probe check.txt bash "$SCRIPT_DIR/check-geoclue.sh" --logs
   else
-    check_command="bash \"$SCRIPT_DIR/check-geoclue.sh\""
+    run_probe check.txt bash "$SCRIPT_DIR/check-geoclue.sh"
   fi
-  run_probe check.txt "$check_command"
 else
-  run_probe check.txt "echo 'check-geoclue.sh not found next to collector'"
+  run_probe check.txt printf '%s\n' 'check-geoclue.sh not found next to collector'
 fi
 
-run_probe package.txt 'if command -v dpkg-query >/dev/null 2>&1; then echo "dpkg-query: $(command -v dpkg-query)"; else echo "dpkg-query: not found"; fi; if command -v rpm >/dev/null 2>&1; then echo "rpm: $(command -v rpm)"; else echo "rpm: not found"; fi; if command -v pacman >/dev/null 2>&1; then echo "pacman: $(command -v pacman)"; else echo "pacman: not found"; fi'
+run_probe package.txt bash -c 'if command -v dpkg-query >/dev/null 2>&1; then echo "dpkg-query: $(command -v dpkg-query)"; else echo "dpkg-query: not found"; fi; if command -v rpm >/dev/null 2>&1; then echo "rpm: $(command -v rpm)"; else echo "rpm: not found"; fi; if command -v pacman >/dev/null 2>&1; then echo "pacman: $(command -v pacman)"; else echo "pacman: not found"; fi'
 if command -v dpkg-query >/dev/null 2>&1; then
-  run_probe package.txt "dpkg-query -W -f='\${Status} \${Version}' geoclue-2.0"
+  run_probe package.txt dpkg-query -W -f='${Status} ${Version}' geoclue-2.0
 fi
 if command -v rpm >/dev/null 2>&1; then
-  run_probe package.txt "rpm -q --qf '%{NAME} %{VERSION}-%{RELEASE}' geoclue2"
+  run_probe package.txt rpm -q --qf '%{NAME} %{VERSION}-%{RELEASE}' geoclue2
 fi
 if command -v pacman >/dev/null 2>&1; then
-  run_probe package.txt "pacman -Q geoclue"
+  run_probe package.txt pacman -Q geoclue
 fi
 
 sys_desktop="$ROOT/etc/xdg/autostart/$DESKTOP_NAME"
-run_probe autostart.txt "echo \"system file: $sys_desktop\"; if [ -r '$sys_desktop' ]; then echo 'system: present'; grep -nE '^[[:space:]]*(Type|Exec|Hidden)[[:space:]]*=' '$sys_desktop' || true; else echo 'system: absent'; fi"
-run_probe autostart.txt 'u="${XDG_CONFIG_HOME:-$HOME/.config}/autostart/geoclue-demo-agent.desktop"; echo "user file: $u"; if [ -r "$u" ]; then echo "user: present"; grep -nE "^[[:space:]]*(Type|Exec|Hidden)[[:space:]]*=" "$u" || true; else echo "user: absent"; fi'
+run_probe autostart.txt bash -c 'sys=$1; echo "system file: $sys"; if [ -r "$sys" ]; then echo "system: present"; grep -nE "^[[:space:]]*(Type|Exec|Hidden)[[:space:]]*=" "$sys" || true; elif [ -e "$sys" ]; then echo "system: present but unreadable"; else echo "system: absent"; fi' _ "$sys_desktop"
+run_probe autostart.txt bash -c 'u="${XDG_CONFIG_HOME:-$HOME/.config}/autostart/geoclue-demo-agent.desktop"; echo "user file: $u"; if [ -r "$u" ]; then echo "user: present"; grep -nE "^[[:space:]]*(Type|Exec|Hidden)[[:space:]]*=" "$u" || true; elif [ -e "$u" ]; then echo "user: present but unreadable"; else echo "user: absent"; fi'
 
-run_probe processes.txt 'for d in "${GEOCLUE_ROOT:-}/proc"/[0-9]*; do [ -d "$d" ] || continue; p=${d##*/}; a=; IFS= read -r -d "" a < "$d/cmdline" 2>/dev/null || true; if [ "$a" = "/usr/libexec/geoclue-2.0/demos/agent" ]; then printf "match pid=%s argv0=%s\n" "$p" "$a"; fi; done'
+run_probe processes.txt bash -c 'for d in "${GEOCLUE_ROOT:-}/proc"/[0-9]*; do [ -d "$d" ] || continue; p=${d##*/}; a=; IFS= read -r -d "" a < "$d/cmdline" 2>/dev/null || true; if [ "$a" = "/usr/libexec/geoclue-2.0/demos/agent" ]; then printf "match pid=%s argv0=%s\n" "$p" "$a"; fi; done'
 
-run_probe systemd-user.txt 'if command -v systemctl >/dev/null 2>&1; then echo "systemctl: $(command -v systemctl)"; else echo "systemctl: not found"; fi'
+run_probe systemd-user.txt bash -c 'if command -v systemctl >/dev/null 2>&1; then echo "systemctl: $(command -v systemctl)"; else echo "systemctl: not found"; fi'
 if command -v systemctl >/dev/null 2>&1; then
-  run_probe systemd-user.txt "systemctl --user show --property=Version --value"
-  run_probe systemd-user.txt "systemctl --user show --property=Id --property=LoadState --property=ActiveState --property=SubState geoclue-demo-agent.service 'app-geoclue\x2ddemo\x2dagent@autostart.service'"
-  run_probe systemd-user.txt "systemctl --user list-units --all --no-legend --no-pager --type=service '*geoclue*'"
-  run_probe systemd-user.txt "systemctl --user list-unit-files --no-legend --no-pager '*geoclue*'"
+  run_probe systemd-user.txt systemctl --user show --property=Version --value
+  run_probe systemd-user.txt systemctl --user show --property=Id --property=LoadState --property=ActiveState --property=SubState geoclue-demo-agent.service 'app-geoclue\x2ddemo\x2dagent@autostart.service'
+  run_probe systemd-user.txt systemctl --user list-units --all --no-legend --no-pager --type=service '*geoclue*'
+  run_probe systemd-user.txt systemctl --user list-unit-files --no-legend --no-pager '*geoclue*'
 fi
 
-run_probe geoclue-config.txt 'for f in "${GEOCLUE_ROOT:-}/etc/geoclue/geoclue.conf" "${GEOCLUE_ROOT:-}"/etc/geoclue/conf.d/*.conf; do if [ -r "$f" ]; then echo "file: $f"; sed -n -E -e "/^[[:space:]]*\[/p" -e "/^[[:space:]]*(url|submission-url|submit-data)[[:space:]]*=/p" "$f" | sed -E "s#[?][^[:space:]]*#?<redacted>#g; s#://[^/@[:space:]]*@#://<redacted>@#g"; fi; done'
+run_probe geoclue-config.txt bash -O dotglob -c 'for f in "${GEOCLUE_ROOT:-}/etc/geoclue/geoclue.conf" "${GEOCLUE_ROOT:-}"/etc/geoclue/conf.d/*.conf; do if [ -r "$f" ]; then echo "file: $f"; sed -n -E -e "/^[[:space:]]*\[/p" -e "/^[[:space:]]*(url|submission-url|submit-data)[[:space:]]*=/p" "$f" | sed -E "s#[?][^[:space:]]*#?<redacted>#g; s#://[^/@[:space:]]*@#://<redacted>@#g"; fi; done'
 
 if [ "$WANT_LOGS" -eq 1 ]; then
-  run_probe logs.txt 'if command -v journalctl >/dev/null 2>&1; then journalctl --user --no-pager -q -o cat -p info -n 20 --since "-24 hours" _EXE=/usr/libexec/geoclue-2.0/demos/agent; else echo "journalctl: not found"; fi'
-  run_probe logs.txt 'if command -v journalctl >/dev/null 2>&1; then journalctl --system --no-pager -q -o cat -p info -n 20 --since "-24 hours" -u geoclue.service; else echo "journalctl: not found"; fi'
+  run_probe logs.txt bash -c 'if command -v journalctl >/dev/null 2>&1; then journalctl --user --no-pager -q -o cat -p info -n 20 --since "-24 hours" _EXE=/usr/libexec/geoclue-2.0/demos/agent; else echo "journalctl: not found"; fi'
+  run_probe logs.txt bash -c 'if command -v journalctl >/dev/null 2>&1; then journalctl --system --no-pager -q -o cat -p info -n 20 --since "-24 hours" -u geoclue.service; else echo "journalctl: not found"; fi'
 else
-  run_probe logs.txt 'echo "logs omitted; rerun with --logs"'
+  run_probe logs.txt printf '%s\n' 'logs omitted; rerun with --logs'
 fi
 
 if ! (
@@ -283,5 +284,10 @@ if ! (
   exit 1
 fi
 
+chmod 700 "$OUTDIR" || exit 1
+chmod 600 "$OUTDIR/README.txt" "$OUTDIR/check.txt" "$OUTDIR/package.txt" \
+  "$OUTDIR/autostart.txt" "$OUTDIR/processes.txt" "$OUTDIR/systemd-user.txt" \
+  "$OUTDIR/geoclue-config.txt" "$OUTDIR/logs.txt" "$OUTDIR/manifest.sha256" || exit 1
+
 printf 'Sanitized evidence bundle written to: %s\n' "$OUTDIR"
-printf 'Verify with: (cd %s && sha256sum -c manifest.sha256)\n' "$OUTDIR"
+printf 'Verify with: (cd %q && sha256sum -c manifest.sha256)\n' "$OUTDIR"

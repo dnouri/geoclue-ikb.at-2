@@ -126,7 +126,7 @@ PASS: hidden bundle check records HIDDEN OVERRIDE
 PASS: hidden bundle autostart records Hidden=true
 PASS: hidden bundle processes has no match
 PASS: running process beats hidden override
-PASS: Hidden=false user entry leaves system autostart active
+PASS: Hidden=false user entry without Exec overrides system entry
 PASS: system Hidden=true is a hidden override
 PASS: check detects rpm package
 PASS: check reports dpkg absent alongside rpm
@@ -138,5 +138,81 @@ PASS: check detects pacman package
 PASS: help exits cleanly
 PASS: unknown option exits 2
 PASS: unknown option explains error
+PASS: check reads compiled BeaconDB endpoint
+PASS: check reports WiFi lookup path
+PASS: compiled endpoint output hides config query secret
+PASS: compiled endpoint fixture invokes no forbidden tool
+PASS: compiled endpoint fixture leaves root unchanged
+PASS: check identifies static source path
+PASS: check identifies package-source endpoint fallback
+PASS: collector creates bundle for source-path fixture
+PASS: collector output directory is private
+PASS: static fixture invokes no forbidden tool
+PASS: static fixture leaves root unchanged
+PASS: drop-in can select GeoIP-only source path
+PASS: drop-in overrides static-source value
+PASS: GeoIP fixture invokes no forbidden tool
+PASS: GeoIP fixture leaves root unchanged
+PASS: empty URL disables WiFi and 3G
+PASS: empty URL does not select WiFi lookup
+PASS: empty URL exposes post-load WiFi flag
+PASS: omitted WiFi Boolean retains enabled default
+PASS: invalid WiFi Boolean retains enabled default
+PASS: GLib-invalid off retains enabled default
+PASS: GLib-invalid uppercase Boolean retains enabled default
+PASS: uppercase WiFi group does not disable source
+PASS: invalid override retains prior false value
+PASS: unreadable user entry is unknown
+PASS: unreadable-entry collector exits 0
+PASS: collector records unreadable user entry
+PASS: collector check retains UNKNOWN assessment
+PASS: collector handles apostrophes in paths
+PASS: quoted-path bundle manifest verifies
+PASS: printed verification command is shell-safe
+PASS: quoted-path check file is private
+PASS: collector refuses an existing output path
+PASS: quoted Exec path matches demo agent
+PASS: quoted Exec plus field code matches demo agent
+PASS: quoted Exec plus argument matches demo agent
+PASS: different quoted executable is not affected
+PASS: escaped-space Exec matches demo agent
+PASS: quoted Exec plus escaped space matches demo agent
+PASS: suffix after quoted path is a different executable
+PASS: collector succeeds under inherited default ACL
+PASS: ACL fixture output directory is private
+PASS: ACL fixture check file is private
+PASS: unreadable drop-in makes source path unknown
+PASS: unreadable main file makes source path unknown
+PASS: duplicate key makes configuration unknown
+PASS: malformed key file makes configuration unknown
+PASS: dotfile override follows byte ordering and prior false value
+PASS: dotfile override is included when effective
+PASS: two-dot override is included when effective
+PASS: collector handles two-dot override
+PASS: collector configuration includes two-dot override
+PASS: semicolon key before first group makes configuration unknown
+PASS: unknown configuration does not assert WiFi value
+PASS: unlistable override directory makes configuration unknown
+PASS: repository gate baseline copy passes
+PASS: repository gate rejects numeric historical coordinates
+PASS: coordinate rejection names the redaction
+PASS: repository gate rejects duplicate JSON keys
+PASS: duplicate-key rejection names uniqueness
+PASS: repository gate rejects malformed leaf types
+PASS: malformed leaves reject nested coordinates
+PASS: repository gate rejects non-finite numbers
+PASS: repository gate rejects fractional record counts
+PASS: repository gate rejects floating issue number
+PASS: repository gate rejects privacy markers in arbitrary text files
+PASS: privacy scan includes notes.csv
+PASS: privacy scan includes plan.md
+PASS: privacy scan includes tests/repository-checks.txt
+PASS: repository gate fails closed on binary content
+PASS: repository gate rejects private symlink text
+PASS: privacy scan includes symlink text
+PASS: repository gate checks staged symlink text too
+PASS: staged symlink private text is rejected
+PASS: staged symlink is checked when replaced by a file
+PASS: staged symlink is checked when deleted from worktree
 
-TESTS: 140 passed, 0 failed
+TESTS: 216 passed, 0 failed

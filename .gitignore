@@ -1,3 +1,7 @@
 research/
 plan.md
 decisions.tsv
+geoclue-evidence/
+geoclue-evidence-*/
+__pycache__/
+*.pyc

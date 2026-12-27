@@ -1,0 +1,16 @@
+# GeoClue package integrity summary
+
+package: geoclue-2.0 2.7.2-2 amd64, Debian 13 trixie
+archive_deb_sha256: 5985a3d5e4b31aae1c5c038f7a8004a3de6c66cf6416f527cb0f0c82d4330207
+installed_daemon_sha256: b5144ce1008187a1e18268c59b686ef065cf42eb05b54a64d29d2b90f3c8d4d8
+installed_demo_agent_sha256: 902d0fbf614a7c985a9a98918c41bcbe52a30088ff743996a68f5dfced999908
+archive_release_signature: verified with the Debian archive keyring
+regular_archive_files_matching: 23
+archive_directory_entries: 33
+md5sum_entries_matching: 20
+conffiles_matching: 3
+dpkg_verify_output: empty
+
+The archive signature covers archive metadata, including the package index. It is not a per-binary signature or a reproducible-build proof. The source was inspected but not rebuilt. Direct root-only process maps, environment, executable-link, and local polkit-rule checks remain gaps. Memory-only tampering cannot be excluded from the readable evidence. The verified package files explain the observed behavior without a modified GeoClue binary.
+
+The user autostart override is outside the package and changes launch behavior only. It does not alter packaged bytes.

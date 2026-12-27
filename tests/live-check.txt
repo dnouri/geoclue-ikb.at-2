@@ -1,8 +1,10 @@
 GeoClue demo-agent check (read-only; no location request)
-Collected: 2026-12-27T12:18:50Z
+Collected: 2026-12-27T20:56:04Z
 
 Package:
   dpkg: geoclue-2.0 installed (2.7.2-2)
+  compiled BeaconDB string: https://api.beacondb.net/v1/geol
+  compiled string note: the stored string ends at /v1/geol; Debian source defines /v1/geolocate
 Demo binary:
   present (executable): /usr/libexec/geoclue-2.0/demos/agent
 Autostart:
@@ -17,8 +19,9 @@ Systemd user units:
   app-geoclue\x2ddemo\x2dagent@autostart.service: inactive (not-found/dead)
 GeoClue config:
   files: /etc/geoclue/geoclue.conf
-  wifi enable: true; network-nmea enable: true
-  wifi url: unset (compiled-in default not inspected)
+  wifi enable: true (configured true); static-source enable: true; network-nmea enable: true
+  lookup path: WiFi source selected; other sources not assessed
+  wifi url: unset (compiled default; see BeaconDB inspection above)
   submission url: unset (compiled-in default not inspected)
   submit-data: false; demo agent whitelisted: yes
 Logs: omitted (pass --logs for bounded recent entries)

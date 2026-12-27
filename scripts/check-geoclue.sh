@@ -17,7 +17,7 @@ Usage: check-geoclue.sh [--logs]
 
 Read-only: does not request location, start or stop services, edit files,
 change configuration, contact a remote host, or scan wireless networks.
-Requires no root privileges. Assessment labels: AFFECTED, HIDDEN OVERRIDE, UNAFFECTED.
+Requires no root privileges. Assessment labels: AFFECTED, HIDDEN OVERRIDE, UNAFFECTED, UNKNOWN.
 Exit status is 0 when the check completes, regardless of the assessment.
 Environment: GEOCLUE_ROOT prefixes system paths for offline fixture checks.
 EOF
@@ -168,11 +168,28 @@ desktop_value() {
       if (eq > 0) {
         k = trim(substr($0, 1, eq - 1))
         v = trim(substr($0, eq + 1))
-        if (tolower(k) == tolower(wanted)) value = v
+        if (k == wanted) value = v
       }
     }
     END { printf "%s", value }
   ' "$file"
+}
+
+desktop_program() {
+  value=$1
+  value=${value//\\s/ }
+  if [ "${value#\"}" != "$value" ]; then
+    value=${value#\"}
+    program=${value%%\"*}
+    remainder=${value#*\"}
+    if [ -n "$remainder" ] && [[ "$remainder" != [[:space:]]* ]]; then
+      printf '%s' "$program$remainder"
+    else
+      printf '%s' "$program"
+    fi
+  else
+    printf '%s' "${value%%[[:space:]]*}"
+  fi
 }
 
 printf 'GeoClue demo-agent check (read-only; no location request)\n'
@@ -180,6 +197,7 @@ printf 'Collected: %s\n\n' "$(now_utc)"
 
 printf 'Package:\n'
 manager_found=0
+pkg_ver=""
 if command -v dpkg-query >/dev/null 2>&1; then
   manager_found=1
   if pkg_info=$(dpkg-query -W -f='${Status} ${Version}' geoclue-2.0 2>/dev/null); then
@@ -217,6 +235,23 @@ if [ "$manager_found" -eq 0 ]; then
   printf '  no supported package manager command found (dpkg-query, rpm, pacman)\n'
 fi
 
+beacon_string=""
+if [ -r "$ROOT/usr/libexec/geoclue" ] && command -v strings >/dev/null 2>&1; then
+  beacon_string=$(strings -a "$ROOT/usr/libexec/geoclue" 2>/dev/null | grep -aoE 'https://[A-Za-z0-9./:_?&=-]*beacondb\.net[A-Za-z0-9./:_?&=-]*' | head -n 1 || true)
+fi
+if [ -n "$beacon_string" ]; then
+  printf '  compiled BeaconDB string: %s\n' "$(sanitize_line "$(redact_url "$beacon_string")")"
+  case "$beacon_string" in
+    *'/v1/geol')
+      printf '  compiled string note: the stored string ends at /v1/geol; Debian source defines /v1/geolocate\n'
+      ;;
+  esac
+elif [ "$pkg_ver" = "2.7.2-2" ]; then
+  printf '  compiled default source: Debian 2.7.2-2 rules set https://api.beacondb.net/v1/geolocate\n'
+else
+  printf '  compiled BeaconDB string: not found or binary not readable\n'
+fi
+
 printf 'Demo binary:\n'
 if [ -x "$ROOT$DEMO_AGENT" ]; then
   printf '  present (executable): %s\n' "$DEMO_AGENT"
@@ -244,7 +279,7 @@ user_hidden_true=0
 if [ -e "$system_file" ]; then
   system_present=1
   if [ -r "$system_file" ]; then
-    system_exec=$(desktop_value "$system_file" "Exec")
+    system_exec=$(desktop_program "$(desktop_value "$system_file" "Exec")")
     system_hidden=$(desktop_value "$system_file" "Hidden")
   else
     system_unreadable=1
@@ -253,7 +288,7 @@ fi
 if [ -e "$user_file" ]; then
   user_present=1
   if [ -r "$user_file" ]; then
-    user_exec=$(desktop_value "$user_file" "Exec")
+    user_exec=$(desktop_program "$(desktop_value "$user_file" "Exec")")
     user_hidden=$(desktop_value "$user_file" "Hidden")
   else
     user_unreadable=1
@@ -261,10 +296,10 @@ if [ -e "$user_file" ]; then
 fi
 
 case "$system_exec" in
-  "$DEMO_AGENT"|"$DEMO_AGENT"[[:space:]]*) system_exec_match=1 ;;
+  "$DEMO_AGENT") system_exec_match=1 ;;
 esac
 case "$user_exec" in
-  "$DEMO_AGENT"|"$DEMO_AGENT"[[:space:]]*) user_exec_match=1 ;;
+  "$DEMO_AGENT") user_exec_match=1 ;;
 esac
 case "$system_hidden" in
   [Tt][Rr][Uu][Ee]) system_hidden_true=1 ;;
@@ -275,10 +310,12 @@ esac
 
 effective_enabled=0
 hidden_override=0
+state_unknown=0
 effective_reason="no autostart entry"
 
 if [ "$user_present" -eq 1 ]; then
   if [ "$user_unreadable" -eq 1 ]; then
+    state_unknown=1
     effective_reason="user entry unreadable"
   elif [ "$user_hidden_true" -eq 1 ]; then
     if [ "$user_exec_match" -eq 1 ] || [ "$system_exec_match" -eq 1 ]; then
@@ -292,12 +329,8 @@ if [ "$user_present" -eq 1 ]; then
     effective_reason="user entry"
   elif [ -n "$user_exec" ]; then
     effective_reason="user entry Exec does not match demo path"
-  elif [ "$system_exec_match" -eq 1 ] && [ "$system_hidden_true" -eq 0 ]; then
-    effective_enabled=1
-    effective_reason="system entry"
-  elif [ "$system_exec_match" -eq 1 ] && [ "$system_hidden_true" -eq 1 ]; then
-    hidden_override=1
-    effective_reason="suppressed by Hidden=true system entry"
+  else
+    effective_reason="user entry without Exec overrides system entry"
   fi
 else
   if [ "$system_exec_match" -eq 1 ] && [ "$system_hidden_true" -eq 0 ]; then
@@ -307,6 +340,7 @@ else
     hidden_override=1
     effective_reason="suppressed by Hidden=true system entry"
   elif [ "$system_present" -eq 1 ] && [ "$system_unreadable" -eq 1 ]; then
+    state_unknown=1
     effective_reason="system entry unreadable"
   fi
 fi
@@ -340,7 +374,9 @@ else
     "$(sanitize_line "$user_exec")" \
     "$(hidden_display "$user_hidden")"
 fi
-if [ "$effective_enabled" -eq 1 ]; then
+if [ "$state_unknown" -eq 1 ]; then
+  printf '  effective: unknown (%s)\n' "$effective_reason"
+elif [ "$effective_enabled" -eq 1 ]; then
   printf '  effective: enabled (%s)\n' "$effective_reason"
 elif [ "$hidden_override" -eq 1 ]; then
   printf '  effective: disabled (%s)\n' "$effective_reason"
@@ -416,19 +452,37 @@ fi
 
 conf_main="$ROOT/etc/geoclue/geoclue.conf"
 conf_files=()
+config_unreadable=0
 if [ -r "$conf_main" ]; then
   conf_files+=("$conf_main")
+elif [ -e "$conf_main" ]; then
+  config_unreadable=1
 fi
+conf_d_files=()
+if [ -e "$ROOT/etc/geoclue/conf.d" ] && { [ ! -r "$ROOT/etc/geoclue/conf.d" ] || [ ! -x "$ROOT/etc/geoclue/conf.d" ]; }; then
+  config_unreadable=1
+fi
+shopt -s dotglob
 for file in "$ROOT"/etc/geoclue/conf.d/*.conf; do
+  [ -e "$file" ] || continue
+  conf_d_files+=("$file")
+done
+shopt -u dotglob
+while IFS= read -r file; do
   if [ -r "$file" ]; then
     conf_files+=("$file")
+  else
+    config_unreadable=1
   fi
-done
-wifi_enable=""
+done < <(if [ "${#conf_d_files[@]}" -gt 0 ]; then printf '%s\n' "${conf_d_files[@]}" | LC_ALL=C sort; fi)
+wifi_enable=true
 wifi_url=""
-submit_data=""
+wifi_url_set=0
+submit_data=false
 submission_url=""
-nmea_enable=""
+nmea_enable=true
+static_enable=true
+config_error=0
 whitelist=""
 if [ "${#conf_files[@]}" -gt 0 ]; then
   cfg_values=$(awk '
@@ -437,24 +491,65 @@ if [ "${#conf_files[@]}" -gt 0 ]; then
       sub(/[ \t\r]+$/, "", s)
       return s
     }
+    function norm_bool(v) {
+      if (v == "true" || v == "1") return "true"
+      if (v == "false" || v == "0") return "false"
+      return ""
+    }
+    BEGIN {
+      bad_any = 0
+      sec = ""
+      wifi_enable = "true"
+      submit_data = "false"
+      nmea_enable = "true"
+      static_enable = "true"
+      wifi_url_set = 0
+    }
+    FNR == 1 { sec = "" }
     /^[ \t]*\[/ {
+      if ($0 !~ /\][ \t\r]*$/) bad_any = 1
       sec = $0
       sub(/^[ \t]*\[/, "", sec)
       sub(/\].*$/, "", sec)
-      sec = tolower(trim(sec))
+      sec = trim(sec)
       next
     }
-    /^[ \t]*[#;]/ || /^[ \t]*$/ { next }
+    /^[ \t]*[#;]/ {
+      if (sec == "" && $0 ~ /^[ \t]*;/) bad_any = 1
+      next
+    }
+    /^[ \t]*$/ { next }
     {
       eq = index($0, "=")
-      if (eq == 0) next
-      key = tolower(trim(substr($0, 1, eq - 1)))
+      if (eq == 0) {
+        bad_any = 1
+        next
+      }
+      key = trim(substr($0, 1, eq - 1))
       val = trim(substr($0, eq + 1))
-      if (sec == "wifi" && key == "enable") wifi_enable = val
-      if (sec == "wifi" && key == "url") wifi_url = val
-      if (sec == "wifi" && key == "submit-data") submit_data = val
+      if (sec == "") bad_any = 1
+      if (seen[FILENAME, sec, key]++) bad_any = 1
+      if (sec == "wifi" && key == "enable") {
+        b = norm_bool(val)
+        if (b != "") wifi_enable = b
+      }
+      if (sec == "wifi" && key == "url") {
+        wifi_url = val
+        wifi_url_set = 1
+      }
+      if (sec == "wifi" && key == "submit-data") {
+        b = norm_bool(val)
+        if (b != "") submit_data = b
+      }
       if (sec == "wifi" && key == "submission-url") submission_url = val
-      if (sec == "network-nmea" && key == "enable") nmea_enable = val
+      if (sec == "network-nmea" && key == "enable") {
+        b = norm_bool(val)
+        if (b != "") nmea_enable = b
+      }
+      if (sec == "static-source" && key == "enable") {
+        b = norm_bool(val)
+        if (b != "") static_enable = b
+      }
       if (sec == "agent" && key == "whitelist") whitelist = val
     }
     END {
@@ -463,6 +558,9 @@ if [ "${#conf_files[@]}" -gt 0 ]; then
       print submit_data
       print submission_url
       print nmea_enable
+      print static_enable
+      print wifi_url_set + 0
+      print bad_any + 0
       print whitelist
     }
   ' "${conf_files[@]}")
@@ -472,6 +570,9 @@ if [ "${#conf_files[@]}" -gt 0 ]; then
     IFS= read -r submit_data || true
     IFS= read -r submission_url || true
     IFS= read -r nmea_enable || true
+    IFS= read -r static_enable || true
+    IFS= read -r wifi_url_set || true
+    IFS= read -r config_error || true
     IFS= read -r whitelist || true
   } <<< "$cfg_values"
 fi
@@ -479,18 +580,51 @@ fi
 printf 'GeoClue config:\n'
 if [ "${#conf_files[@]}" -eq 0 ]; then
   printf '  unreadable or absent (%s and conf.d/*.conf)\n' "$conf_main"
+  if [ "$config_unreadable" -eq 1 ]; then
+    printf '  lookup path: UNKNOWN because configuration is unreadable\n'
+  fi
 else
   printf '  files:'
   for file in "${conf_files[@]}"; do
     printf ' %s' "$(sanitize_line "$file")"
   done
   printf '\n'
-  printf '  wifi enable: %s; network-nmea enable: %s\n' \
-    "$(sanitize_line "${wifi_enable:-unset}")" "$(sanitize_line "${nmea_enable:-unset}")"
-  if [ -n "$wifi_url" ]; then
+  wifi_effective=$wifi_enable
+  if [ "$wifi_url_set" -eq 1 ] && [ -z "$wifi_url" ]; then
+    wifi_effective=false
+  fi
+  if [ "$config_unreadable" -eq 1 ] || [ "$config_error" -eq 1 ]; then
+    printf '  wifi enable: UNKNOWN; static-source enable: UNKNOWN; network-nmea enable: UNKNOWN\n'
+    printf '  lookup path: UNKNOWN because configuration is unreadable or malformed\n'
+  else
+    printf '  wifi enable: %s (configured %s); static-source enable: %s; network-nmea enable: %s\n' \
+      "$(sanitize_line "$wifi_effective")" "$(sanitize_line "$wifi_enable")" \
+      "$(sanitize_line "${static_enable:-unset}")" "$(sanitize_line "${nmea_enable:-unset}")"
+    case "$wifi_effective" in
+      true|1)
+        printf '  lookup path: WiFi source selected; other sources not assessed\n'
+        ;;
+      *)
+        case "$static_enable" in
+          true|1)
+            printf '  lookup path: static source selected over GeoIP-only WiFi; other sources not assessed\n'
+            ;;
+          false|0)
+            printf '  lookup path: CITY GeoIP-only WiFi source selected; other sources not assessed\n'
+            ;;
+          *)
+            printf '  lookup path: undetermined because static-source is unset\n'
+            ;;
+        esac
+        ;;
+    esac
+  fi
+  if [ "$wifi_url_set" -eq 1 ] && [ -z "$wifi_url" ]; then
+    printf '  wifi url: explicitly empty; GeoClue disables WiFi and 3G\n'
+  elif [ -n "$wifi_url" ]; then
     printf '  wifi url: %s\n' "$(sanitize_line "$(redact_url "$wifi_url")")"
   else
-    printf '  wifi url: unset (compiled-in default not inspected)\n'
+    printf '  wifi url: unset (compiled default; see BeaconDB inspection above)\n'
   fi
   if [ -n "$submission_url" ]; then
     printf '  submission url: %s\n' "$(sanitize_line "$(redact_url "$submission_url")")"
@@ -546,6 +680,8 @@ if [ "$process_count" -gt 0 ]; then
   fi
 elif [ "$effective_enabled" -eq 1 ]; then
   printf 'Assessment: AFFECTED: demo agent not running; autostart enabled (%s)\n' "$effective_reason"
+elif [ "$state_unknown" -eq 1 ]; then
+  printf 'Assessment: UNKNOWN: demo agent not running; %s\n' "$effective_reason"
 elif [ "$hidden_override" -eq 1 ]; then
   printf 'Assessment: HIDDEN OVERRIDE: demo agent not running; %s\n' "$effective_reason"
 else
